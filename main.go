@@ -17,7 +17,7 @@ func init() {
 }
 
 func main() {
-	conn, err := client.Dial("localhost:8080")
+	conn, err := client.Dial("localhost:50051")
 	if err != nil {
 		log.Fatalf("grpc dial: %v", err)
 	}
@@ -34,6 +34,7 @@ func main() {
 			application.NewService(service.NewTagService(conn, auth)),
 			application.NewService(service.NewUserService(conn, auth)),
 			application.NewService(service.NewAuthService(conn, auth)),
+			application.NewService(service.NewTokenService()),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
