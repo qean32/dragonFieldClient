@@ -4,9 +4,9 @@ import {
     GetCards,
     UpdateCard,
     DeleteCard,
-} from "../../bindings/dragonfieldclient/service/cardservice";
-import { CardListResult } from "../../bindings/dragonfieldclient/service/index";
-import type { Card } from "../../bindings/dragonfieldclient/model/models";
+} from "../../bindings/dragonfieldclient/pkg/service/cardservice";
+import { CardListResult } from "../../bindings/dragonfieldclient/pkg/service/index";
+import type { Card } from "../../bindings/dragonfieldclient/pkg/model/models";
 import type { cardFormSchema } from "@/model/schema";
 
 export interface CardFilters {

@@ -1,4 +1,4 @@
-import { Save } from "../../../bindings/dragonfieldclient/service/tokenservice"
+import { Save } from "../../../bindings/dragonfieldclient/pkg/service/tokenservice"
 
 export const setToken = ({
     accessToken,

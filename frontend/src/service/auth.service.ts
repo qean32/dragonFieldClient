@@ -1,7 +1,7 @@
 import {
     UpdateUser,
     GetUser,
-} from "../../bindings/dragonfieldclient/service/userservice";
+} from "../../bindings/dragonfieldclient/pkg/service/userservice";
 import {
     Registration,
     Auth,
@@ -9,8 +9,8 @@ import {
     Logout,
     ResetPassword,
     ChangePassword,
-} from "../../bindings/dragonfieldclient/service/authservice";
-import type { User } from "../../bindings/dragonfieldclient/model/models";
+} from "../../bindings/dragonfieldclient/pkg/service/authservice";
+import type { User } from "../../bindings/dragonfieldclient/pkg/model/models";
 import type {
     registrationFormSchema,
     authFormSchema,

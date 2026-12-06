@@ -1,6 +1,6 @@
 import { User } from "@/model"
 import { useEffect } from "react"
-import { Load } from "../../../bindings/dragonfieldclient/service/tokenservice"
+import { Load } from "../../../bindings/dragonfieldclient/pkg/service/tokenservice"
 import { decodeJwt } from "../func"
 import { useUser } from "./use-user"
 

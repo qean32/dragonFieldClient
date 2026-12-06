@@ -2,10 +2,10 @@ import {
     GetUser,
     GetUsers,
     UpdateUser,
-} from "../../bindings/dragonfieldclient/service/userservice";
-import type { User } from "../../bindings/dragonfieldclient/model/models";
+} from "../../bindings/dragonfieldclient/pkg/service/userservice";
+import type { User } from "../../bindings/dragonfieldclient/pkg/model/models";
 import { paginationAttrType } from "@/model";
-import { UserListResult } from "../../bindings/dragonfieldclient/service";
+import { UserListResult } from "../../bindings/dragonfieldclient/pkg/service";
 
 export class UserService {
     async get(id: number): Promise<User> {

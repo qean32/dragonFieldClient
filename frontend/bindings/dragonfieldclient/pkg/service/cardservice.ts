@@ -14,21 +14,21 @@ import * as model$0 from "../model/models.js";
 import * as $models from "./models.js";
 
 export function CreateCard(categoryId: number, subCategoryId: number, name: string, subtitle: string, description: string, label: string, gallery: string[] | null, tagIds: number[] | null, relatedIds: number[] | null, attributes: { [_ in string]?: any } | null): $CancellablePromise<model$0.Card> {
-    return $Call.ByID(812637214, categoryId, subCategoryId, name, subtitle, description, label, gallery, tagIds, relatedIds, attributes);
+    return $Call.ByID(2761002189, categoryId, subCategoryId, name, subtitle, description, label, gallery, tagIds, relatedIds, attributes);
 }
 
 export function DeleteCard(id: number): $CancellablePromise<void> {
-    return $Call.ByID(3128060441, id);
+    return $Call.ByID(2296801238, id);
 }
 
 export function GetCard(id: number): $CancellablePromise<model$0.Card> {
-    return $Call.ByID(402492206, id);
+    return $Call.ByID(1306141503, id);
 }
 
 export function GetCards(skip: number, take: number, categoryId: number | null, subCategoryId: number | null, authorId: number | null, search: string | null, tagIds: number[] | null): $CancellablePromise<$models.CardListResult> {
-    return $Call.ByID(555901799, skip, take, categoryId, subCategoryId, authorId, search, tagIds);
+    return $Call.ByID(3664089252, skip, take, categoryId, subCategoryId, authorId, search, tagIds);
 }
 
 export function UpdateCard(req: $models.UpdateCardInput): $CancellablePromise<model$0.Card> {
-    return $Call.ByID(15622319, req);
+    return $Call.ByID(3344582272, req);
 }
