@@ -1,18 +1,41 @@
-import { Button, GoogleButton, HiddenButton, TextInput } from '@/component/ui';
-import { useMyForm } from '@/lib/hook';
-import { authFormSchema, authSchema } from '@/model';
-import { FormProvider } from 'react-hook-form';
+import { Button, GoogleButton, HiddenButton, TextInput } from "@/component/ui";
+import { useMyForm } from "@/lib/hook";
+import { authFormSchema, authSchema } from "@/model";
+import { FormProvider } from "react-hook-form";
+import { AuthResult, authService } from "@/service";
+import { handleRequest, setToken, toast_ } from "@/lib/func";
+import { useUser } from "@/lib/hook";
+import { useNavigate } from "react-router-dom";
 
 interface Props {
     onSwitch: () => void;
 }
 
 export const AuthForm = ({ onSwitch }: Props) => {
+    const { setUser } = useUser();
+    const navigate = useNavigate();
     const { form, submitHandler } =
         useMyForm<authFormSchema>(
             authSchema,
-            (data: authFormSchema) => { },
-            () => { }
+            async (data: authFormSchema) => {
+                handleRequest<authFormSchema, AuthResult>({
+                    callback: (r) => {
+                        setToken({
+                            accessToken: r.accessToken,
+                            refreshToken: r.refreshToken,
+                        });
+                        setUser(r.user);
+                        toast_("Добро пожаловать!");
+                        navigate("/");
+                    },
+                    data,
+                    fetch: authService.auth,
+                });
+            },
+            (errors) => {
+                const first = Object.values(errors as Record<string, { message?: string }>)[0]?.message;
+                toast_(first ?? "Ошибка входа");
+            }
         );
 
     return (
@@ -30,3 +53,4 @@ export const AuthForm = ({ onSwitch }: Props) => {
         </FormProvider>
     );
 };
+

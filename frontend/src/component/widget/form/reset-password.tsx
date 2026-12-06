@@ -4,6 +4,8 @@ import { useMyForm } from '@/lib/hook';
 import { resetPasswordSchema, type resetPasswordFormSchema } from '@/model';
 import { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
+import { authService } from '@/service';
+import { handleRequest, toast_ } from '@/lib/func';
 
 interface Props {
     className?: string;
@@ -14,8 +16,20 @@ export const ResetPasswordForm = ({ className }: Props) => {
 
     const { form, submitHandler } = useMyForm<resetPasswordFormSchema>(
         resetPasswordSchema,
-        (data: resetPasswordFormSchema) => { },
-        () => { },
+        async (data: resetPasswordFormSchema) => {
+            handleRequest<resetPasswordFormSchema, void>({
+                callback: () => {
+                    toast_("Ссылка отправлена");
+                    setSent(true);
+                },
+                data,
+                fetch: () => authService.resetPassword(data),
+            });
+        },
+        (errors) => {
+            const first = Object.values(errors as Record<string, { message?: string }>)[0]?.message;
+            toast_(first ?? "Ошибка при отправке ссылки");
+        },
     );
 
     if (sent) {
@@ -66,3 +80,4 @@ export const ResetPasswordForm = ({ className }: Props) => {
         </FormProvider>
     );
 };
+

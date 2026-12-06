@@ -13,6 +13,10 @@ import { FormProvider } from 'react-hook-form';
 import { cn } from '@/lib/func';
 import { LogoIcon } from '@/assets/icon';
 import { MockData2 } from '@/config';
+import { cardService } from "@/service";
+import { handleRequest, toast_ } from "@/lib/func";
+import { useNavigate } from "react-router-dom";
+import type { Card } from "@/model";
 
 interface Props {
     defaultValues?: Partial<cardFormSchema>;
@@ -21,10 +25,23 @@ interface Props {
 }
 
 export const CardForm = ({ className, aspect = 4 / 5 }: Props) => {
+    const navigate = useNavigate();
     const { form, submitHandler } = useMyForm<cardFormSchema>(
         cardSchema,
-        (data) => { },
-        () => { },
+        async (data: cardFormSchema) => {
+            handleRequest<cardFormSchema, Card>({
+                callback: () => {
+                    toast_("Карточка создана");
+                    navigate("/");
+                },
+                data,
+                fetch: (d) => cardService.create(d),
+            });
+        },
+        (errors) => {
+            const first = Object.values(errors as Record<string, { message?: string }>)[0]?.message;
+            toast_(first ?? "Ошибка при создании карточки");
+        },
     );
 
     return (

@@ -19,6 +19,8 @@ export const Router = () => {
                 <Route element={<page.Catalog />} path="/catalog" />
                 <Route element={<page.Hub />} path="/hub" />
                 <Route element={<page.Users />} path="/users" />
+                <Route element={<page.Categories />} path="/categories" />
+                <Route element={<page.Category />} path="/categories/:id" />
 
                 <Route element={<page.Card />} path="/card/:id" />
 

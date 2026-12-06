@@ -4,6 +4,8 @@ import { useMyForm } from '@/lib/hook';
 import { changePasswordSchema, type changePasswordFormSchema } from '@/model';
 import { useState } from 'react';
 import { FormProvider } from 'react-hook-form';
+import { authService } from '@/service';
+import { handleRequest, toast_ } from '@/lib/func';
 
 interface Props {
     className?: string;
@@ -14,9 +16,20 @@ export const ChangePasswordForm = ({ className }: Props) => {
 
     const { form, submitHandler } = useMyForm<changePasswordFormSchema>(
         changePasswordSchema,
-        (data: changePasswordFormSchema) => {
+        async (data: changePasswordFormSchema) => {
+            handleRequest<changePasswordFormSchema, void>({
+                callback: () => {
+                    toast_("Пароль обновлён");
+                    setSaved(true);
+                },
+                data,
+                fetch: () => authService.changePassword(data),
+            });
         },
-        () => { },
+        (errors) => {
+            const first = Object.values(errors as Record<string, { message?: string }>)[0]?.message;
+            toast_(first ?? "Ошибка смены пароля");
+        },
     );
 
     if (saved) {
@@ -78,3 +91,4 @@ export const ChangePasswordForm = ({ className }: Props) => {
         </FormProvider>
     );
 };
+
