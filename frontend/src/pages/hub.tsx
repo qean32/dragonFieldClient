@@ -9,7 +9,7 @@ import {
 } from '@/assets/icon';
 import { cn } from '@/lib/func';
 import { Title } from '@/component/ui/title';
-import { Background } from '@/component/ui';
+import { Background } from '@/component/widget';
 
 interface CreateItem {
     title: string;

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { AuthForm, RegistrationForm } from '@/component/widget';
 import { Title } from '@/component/ui/title';
 import { cn } from '@/lib/func';
-import { Background } from '@/component/ui';
+import { Background } from '@/component/widget';
 
 type Mode = 'login' | 'register';
 

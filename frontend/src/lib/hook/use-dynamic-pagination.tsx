@@ -1,6 +1,6 @@
-import React from "react"
-import { useBoolean } from "."
-import { paginationAttrType } from "@/model"
+import React from "react";
+import { useBoolean } from ".";
+import { paginationAttrType } from "@/model";
 
 type AttrType = {
     fn: Function,
@@ -17,18 +17,24 @@ export const useDynamicPagination = <T,>({
     const [result, setResult] = React.useState<T[]>([])
 
     const { boolean: end, on: onEnd } = useBoolean()
+    const { boolean: error } = useBoolean()
     const { boolean: loading, off: offLoading } = useBoolean(true)
 
     React.useEffect(() => {
+        onEnd()
+        setSkip(0)
+        setResult([])
+    }, [param.search])
+
+    React.useEffect(() => {
         const { data, limit } = fn({ ...param, skip })
-        console.log(data, result)
         setSkip(prev => prev + param.take)
         setResult(prev => [...prev, ...data])
         offLoading()
-        if (limit >= skip) {
+        if (limit <= skip + param.take) {
             onEnd()
         }
-    }, [_next, param])
+    }, [_next, param.search])
 
-    return { result, next, loading, end }
+    return { result, next, loading, end, error }
 }

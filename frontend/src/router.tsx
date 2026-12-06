@@ -2,7 +2,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom"
 import * as page from '@/pages'
 import { Sidebar } from "./component/widget/sidebar/sidebar"
 import { ProtectedRouteAuth } from "./pages/protected-route"
-import { MainLoader } from '@/component/widget'
+import { GlobalLoading } from '@/component/widget'
 import { useTrySetUser } from "./lib/hook"
 
 export const Router = () => {
@@ -10,7 +10,7 @@ export const Router = () => {
 
     return (
         <BrowserRouter>
-            <MainLoader />
+            <GlobalLoading />
             <Sidebar />
 
             <Routes>
@@ -20,7 +20,6 @@ export const Router = () => {
                 <Route element={<page.Hub />} path="/hub" />
                 <Route element={<page.Users />} path="/users" />
                 <Route element={<page.Categories />} path="/categories" />
-                <Route element={<page.Category />} path="/categories/:id" />
 
                 <Route element={<page.Card />} path="/card/:id" />
 

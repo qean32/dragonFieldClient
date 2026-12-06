@@ -5,7 +5,6 @@ import { useMyForm } from '@/lib/hook';
 import { filterFormSchema, filterSchema } from '@/model'; // замени на свою filterSchema
 import { FormProvider } from 'react-hook-form';
 import { Title } from '../ui/title';
-import { MockData, MockData2 } from '@/config';
 
 interface Props {
     className?: string;
@@ -44,13 +43,13 @@ export const FilterCatalog = ({ className }: Props) => {
                         <Select
                             icon={<LogoIcon />}
                             title="Статус"
-                            options={MockData}
+                            options={[]}
                             name="status"
                         />
                         <Select
                             icon={<LogoIcon />}
                             title="Тип"
-                            options={MockData2}
+                            options={[]}
                             name="type"
                         />
                     </div>
@@ -58,21 +57,21 @@ export const FilterCatalog = ({ className }: Props) => {
                     <Select
                         icon={<LogoIcon />}
                         title="Мой список"
-                        options={MockData}
+                        options={[]}
                         name="myList"
                     />
 
                     <MultipleSelect
                         icon={<LogoIcon />}
                         title="Жанры"
-                        options={MockData2}
+                        options={[]}
                         name="genres"
                     />
 
                     <MultipleSelect
                         icon={<LogoIcon />}
                         title="Темы"
-                        options={MockData2}
+                        options={[]}
                         name="themes"
                     />
                 </aside>

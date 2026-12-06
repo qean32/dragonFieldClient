@@ -1,18 +1,21 @@
+import { useUser } from '@/lib/hook'
 import React from 'react'
 
 interface Props {
-    children: React.ReactNode
     reverse?: boolean
+    children: React.ReactNode
     payload_id: number | string
 }
 
 
 export const ViewAuthor: React.FC<Props> = ({ children, payload_id, reverse = false }: Props) => {
-    if (reverse && payload_id == 1 && payload_id) {
+    const { user } = useUser()
+
+    if (!user || !payload_id) {
         return
     }
 
-    if (reverse && payload_id != 1 && payload_id) {
+    if (reverse && payload_id != user.id) {
         return (
             <>
                 {children}
@@ -20,7 +23,7 @@ export const ViewAuthor: React.FC<Props> = ({ children, payload_id, reverse = fa
         )
     }
 
-    if (payload_id == 1 && payload_id) {
+    if (user && payload_id == user.id) {
         return (
             <>
                 {children}

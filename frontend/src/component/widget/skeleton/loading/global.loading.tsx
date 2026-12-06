@@ -2,7 +2,7 @@ import React from 'react';
 import { cn, getBetweenNumber } from '@/lib/func';
 import { Logo } from '@/component/ui';
 import { useBoolean } from '@/lib/hook';
-import { tip } from '@/config/mock';
+import { tip } from '@/config';
 import { Portal } from '@/component/core';
 
 interface Props {
@@ -10,7 +10,7 @@ interface Props {
     duration?: number;
 }
 
-export const MainLoader: React.FC<Props> = ({
+export const GlobalLoading: React.FC<Props> = ({
     infinity = false,
     duration = 2000,
 }) => {

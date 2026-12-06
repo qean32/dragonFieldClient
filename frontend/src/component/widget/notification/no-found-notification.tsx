@@ -4,10 +4,10 @@ import { LogoIcon } from '@/assets/icon';
 
 interface Props {
     className?: string;
-    title: string;
+    message: string;
 }
 
-export const NoFindData: React.FC<Props> = ({ className, title }) => {
+export const NoFoundNotification: React.FC<Props> = ({ className, message }) => {
     return (
         <div
             className={cn(
@@ -16,7 +16,7 @@ export const NoFindData: React.FC<Props> = ({ className, title }) => {
             )}
         >
             <LogoIcon />
-            <p className="text-sm font-medium text-smoke-muted">{title}</p>
+            <p className="text-sm font-medium text-smoke-muted">{message}</p>
         </div>
     );
 };

@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '@/lib/func';
-import { Title } from '../title';
-import { HiddenButton } from '../form';
+import { Title } from '../../ui/title';
+import { HiddenButton } from '../../ui/form';
 
 interface Props {
     title?: string;

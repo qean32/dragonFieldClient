@@ -1,4 +1,4 @@
-import { Background } from '@/component/ui';
+import { Background } from '@/component/widget';
 import { ResetPasswordForm } from '@/component/widget';
 
 export const ResetPassword = () => {

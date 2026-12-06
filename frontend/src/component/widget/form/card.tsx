@@ -12,7 +12,6 @@ import { cardFormSchema, cardSchema } from '@/model';
 import { FormProvider } from 'react-hook-form';
 import { cn } from '@/lib/func';
 import { LogoIcon } from '@/assets/icon';
-import { MockData2 } from '@/config';
 import { cardService } from "@/service";
 import { handleRequest, toast_ } from "@/lib/func";
 import { useNavigate } from "react-router-dom";
@@ -64,7 +63,7 @@ export const CardForm = ({ className, aspect = 4 / 5 }: Props) => {
                             </div>
                             <MultipleSelect
                                 name="tags"
-                                options={MockData2}
+                                options={[]}
                                 icon={<LogoIcon />}
                                 title="Теги"
                             />
