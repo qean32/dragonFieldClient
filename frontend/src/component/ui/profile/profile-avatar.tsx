@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { cn } from '@/lib/func';
+import { useUser } from '@/lib/hook';
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -27,15 +27,12 @@ const TEXT_SIZE: Record<AvatarSize, string> = {
 };
 
 export const ProfileAvatar = ({
-    src,
-    name,
     size = 'md',
     className,
 }: Props) => {
-    const [hasError, setHasError] = useState(false);
-
-    const showFallback = !src || hasError;
-    const initial = name.trim().charAt(0).toUpperCase() || '?';
+    const { user } = useUser()
+    // @ts-ignore
+    const initial = user?.Name?.trim().charAt(0).toUpperCase() || '?';
 
     return (
         <div
@@ -45,23 +42,14 @@ export const ProfileAvatar = ({
                 className,
             )}
         >
-            {showFallback ? (
-                <span
-                    className={cn(
-                        'font-semibold text-text-secondary',
-                        TEXT_SIZE[size],
-                    )}
-                >
-                    {initial}
-                </span>
-            ) : (
-                <img
-                    src={src}
-                    alt={name}
-                    onError={() => setHasError(true)}
-                    className="h-full w-full object-cover"
-                />
-            )}
+            <span
+                className={cn(
+                    'font-bold text-text-secondary',
+                    TEXT_SIZE[size],
+                )}
+            >
+                {user ? initial : "?"}
+            </span>
         </div>
     );
 };

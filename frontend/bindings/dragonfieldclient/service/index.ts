@@ -5,12 +5,14 @@ import * as AuthService from "./authservice.js";
 import * as CardService from "./cardservice.js";
 import * as CategoryService from "./categoryservice.js";
 import * as TagService from "./tagservice.js";
+import * as TokenService from "./tokenservice.js";
 import * as UserService from "./userservice.js";
 export {
     AuthService,
     CardService,
     CategoryService,
     TagService,
+    TokenService,
     UserService
 };
 

@@ -1,18 +1,38 @@
 import { Button, Checkbox, GoogleButton, HiddenButton, TextInput } from '@/component/ui';
 import { registrationFormSchema, registrationSchema } from '@/model';
-import { useMyForm } from '@/lib/hook';
+import { useMyForm, useUser } from '@/lib/hook';
 import { FormProvider } from 'react-hook-form';
+import { AuthResult, authService } from '@/service';
+import { handleRequest, setToken, toast_ } from '@/lib/func';
+import { useNavigate } from 'react-router-dom';
 
 interface Props {
     onSwitch: () => void;
 }
 
 export const RegistrationForm = ({ onSwitch }: Props) => {
+    const { setUser } = useUser()
+    const navigate = useNavigate()
     const { form, submitHandler } =
         useMyForm<registrationFormSchema>(
             registrationSchema,
-            (data: registrationFormSchema) => { },
-            () => { }
+            async (data: registrationFormSchema) => {
+                handleRequest<registrationFormSchema, AuthResult>({
+                    callback: (r) => {
+                        setToken({
+                            accessToken: r.accessToken,
+                            refreshToken: r.refreshToken
+                        })
+                        setUser(r.user)
+                        toast_("Успех!")
+                        navigate("/")
+                    },
+                    data,
+                    fetch: authService.registration,
+                })
+            },
+            () => { },
+            { confirmPassword: "zxczxc123", email: "zxc@zxc.zxc", password: "zxczxc123" }
         );
 
     return (

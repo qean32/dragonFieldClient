@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/func';
-import type { ModalComponent } from '@/model';
+import { ModalComponent } from '@/store';
 
 export enum stateModal {
     open = 'open',

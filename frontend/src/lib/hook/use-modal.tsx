@@ -1,7 +1,5 @@
-import { createContext, useContext } from 'react';
-import type { ModalContextValue } from '@/model';
-
-export const ModalContext = createContext<ModalContextValue | null>(null);
+import { ModalContext } from '@/store';
+import { useContext } from 'react';
 
 export const useModal = () => {
     const ctx = useContext(ModalContext);

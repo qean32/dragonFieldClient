@@ -5,6 +5,7 @@ import {
     useForm,
     SubmitErrorHandler,
     Path,
+    DefaultValues,
 } from "react-hook-form";
 import z from "zod";
 import React from "react";
@@ -14,15 +15,16 @@ export const useMyForm = <T extends FieldValues>(
     schema: z.ZodObject<T> | any,
     submitCallBack: (data: T) => void,
     submitErrorCallBack?: (data: any) => void,
+    defaultValues?: DefaultValues<T>
 ) => {
     const form = useForm<T>({
         mode: 'onChange',
         resolver: zodResolver(schema),
+        defaultValues
     });
 
     const onSubmit: SubmitHandler<T> = (data: T) => {
         submitCallBack(data);
-        toast_("Обработка...");
     };
 
     const onError: SubmitErrorHandler<T> = React.useCallback(

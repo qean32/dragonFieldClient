@@ -3,7 +3,7 @@ import { Logo } from '@/component/ui';
 import { cn } from '@/lib/func';
 import { SidebarItem } from './sidebar-item';
 import { ArrowIcon, BookIcon, CommunityIcon, ForgeIcon, HomeIcon, LogoIcon } from '@/assets/icon';
-import { useBack } from '@/lib/hook';
+import { useBack, useTrySetUser } from '@/lib/hook';
 import { ProfileAvatar } from '@/component/ui/profile/profile-avatar';
 
 interface Props {
@@ -14,6 +14,7 @@ export const Sidebar = ({ className }: Props) => {
     const navigate = useNavigate();
     const { pathname } = useLocation();
     const goBack = useBack()
+    useTrySetUser()
 
     const isActive = (path: string) =>
         path === '/' ? pathname === '/' : pathname.startsWith(path);

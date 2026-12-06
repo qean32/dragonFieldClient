@@ -3,8 +3,11 @@ import * as page from '@/pages'
 import { Sidebar } from "./component/widget/sidebar/sidebar"
 import { ProtectedRouteAuth } from "./pages/protected-route"
 import { MainLoader } from '@/component/widget'
+import { useTrySetUser } from "./lib/hook"
 
 export const Router = () => {
+    useTrySetUser()
+
     return (
         <BrowserRouter>
             <MainLoader />

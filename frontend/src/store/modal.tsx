@@ -1,7 +1,13 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { ModalContext } from '@/lib/hook';
+import { createContext, useCallback, useMemo, useState, type ReactNode } from 'react';
 import { Root } from '@/component/widget/modal';
-import type { ModalComponent } from '@/model';
+
+export type ModalComponent<P = any> = React.ComponentType<P & { onClose: () => void }>;
+
+export interface ModalContextValue {
+    open: <P>(Component: ModalComponent<P>, props?: P) => void;
+    close: () => void;
+    closeAll: () => void;
+}
 
 interface Entry {
     id: number;
@@ -10,6 +16,8 @@ interface Entry {
 }
 
 let nextId = 0;
+
+export const ModalContext = createContext<ModalContextValue | null>(null);
 
 export const ModalProvider = ({ children }: { children: ReactNode }) => {
     const [stack, setStack] = useState<Entry[]>([]);
