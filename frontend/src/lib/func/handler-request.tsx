@@ -13,15 +13,15 @@ function parseWailsError(e: unknown): ParsedError {
 type ArgsType<T, R> = {
     fetch: (data: T) => Promise<R>
     data: T
-    callback: (data: R) => void,
+    callback?: (data: R) => void,
     errcallback?: () => void,
 }
 
 export const handleRequest = async <T, R>({
     data,
     fetch,
-    callback,
-    errcallback = () => { }
+    callback = () => { },
+    errcallback = () => { },
 }: ArgsType<T, R>) => {
     try {
         const response = await fetch(data)

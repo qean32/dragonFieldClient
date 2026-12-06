@@ -6,14 +6,14 @@ import { Toaster } from 'react-hot-toast';
 export const Root: React.FC<{ children: React.ReactNode }> = ({ children }: { children: React.ReactNode }) => {
     return (
         <>
-            <React.StrictMode>
+            {/* <React.StrictMode> */}
                 <ModalProvider>
                     <UserProvider>
                         {children}
                     </UserProvider>
                     <Toaster />
                 </ModalProvider>
-            </React.StrictMode>
+            {/* </React.StrictMode> */}
         </>
     )
 }
