@@ -4,7 +4,7 @@ import { DynamicPagination } from '@/component/core';
 import type { User } from '@/model';
 import { userService } from '@/service';
 import { ErrorNotification, UsersLoading } from '@/component/widget';
-import { Search, UserCard } from '@/component/ui';
+import { ControlledSearch, UserCard } from '@/component/ui';
 
 export const Users = () => {
     return (
@@ -25,16 +25,16 @@ export const Users = () => {
             </div>
 
             <div className="mt-4">
-                <Search />
+                <ControlledSearch setValue={() => { }} value="" />
             </div>
 
             <DynamicPagination
-                ErrorNotification={<ErrorNotification
+                ErrorNotification={() => <ErrorNotification
                     title="Пользователи"
                     message="Не удалось загрузить пользователей"
                     onRetry={() => window.location.reload()}
                 />}
-                Loading={<UsersLoading />}
+                Loading={UsersLoading}
                 className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 transition duration-1000"
                 fn={userService.list}
                 param={{

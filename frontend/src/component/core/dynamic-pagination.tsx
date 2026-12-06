@@ -3,15 +3,15 @@ import { useDynamicPagination } from "@/lib/hook"
 import { idType, paginationAttrType } from "@/model"
 import { Fragment } from "react/jsx-runtime"
 import { Button } from "../ui"
-import { NoFoundNotification } from "../widget"
+import { EndNotification, NoFoundNotification } from "../widget"
 
 interface Props<T extends idType> {
     className?: string
     renderItem(item: T): React.ReactNode
     fn: Function
     param: { search: string } & paginationAttrType
-    Loading: React.ComponentType | Element | any
-    ErrorNotification: React.ComponentType | Element | any
+    Loading: React.ComponentType
+    ErrorNotification: React.ComponentType
 }
 
 export const DynamicPagination = <T extends idType>({
@@ -20,16 +20,16 @@ export const DynamicPagination = <T extends idType>({
     const { result, loading, end, next, error } = useDynamicPagination<T>({ fn, param })
 
     return (
-        <div className={cn('flex flex-col', className)}>
-            {result.map(item => (
-                <Fragment key={item.id}>{renderItem(item)}</Fragment>
-            ))}
-            {result.length === 0 && !loading && (
-                <NoFoundNotification message="Ничего не найдено!" />
-            )}
-            {end && <p className="pt-3 px-7">Конец</p>}
-            {error && <ErrorNotification />}
+        <>
+            {result && <div className={cn('flex flex-col', className)}>
+                {result.map(item => (
+                    <Fragment key={item.id}>{renderItem(item)}</Fragment>
+                ))}
+            </div>}
             {loading && <Loading />}
+            {result.length === 0 && !loading && <NoFoundNotification message="Ничего не найдено!" />}
+            {end && <EndNotification />}
+            {error && <ErrorNotification />}
             {!end && (
                 <Button className="mt-5"
                     size="lg"
@@ -40,6 +40,6 @@ export const DynamicPagination = <T extends idType>({
                     Дальше
                 </Button>
             )}
-        </div>
+        </>
     )
 }

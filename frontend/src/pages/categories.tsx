@@ -4,7 +4,7 @@ import { DynamicPagination } from "@/component/core";
 import type { Category } from "@/model";
 import { categoryService } from "@/service";
 import { CategoriesLoading, ErrorNotification } from "@/component/widget";
-import { CategoryCard, Search } from "@/component/ui";
+import { CategoryCard, ControlledSearch } from "@/component/ui";
 
 export const Categories = () => {
     return (
@@ -25,16 +25,16 @@ export const Categories = () => {
             </div>
 
             <div className="mt-4">
-                <Search />
+                <ControlledSearch setValue={() => { }} value="" />
             </div>
 
             <DynamicPagination
-                ErrorNotification={<ErrorNotification
+                ErrorNotification={() => <ErrorNotification
                     title="Категории"
                     message="Не удалось загрузить категории"
                     onRetry={() => window.location.reload()}
                 />}
-                Loading={<CategoriesLoading />}
+                Loading={CategoriesLoading}
                 className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 transition duration-1000"
                 fn={categoryService.list}
                 param={{

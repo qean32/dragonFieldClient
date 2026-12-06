@@ -1,12 +1,20 @@
-import { SkeletonLine } from "../skeleton-line"
+import { cn } from "@/lib/func";
+import { SkeletonUser } from "../";
 
-export const UsersLoading: React.FC<{}> = ({
-}) => {
-    return (
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-                <SkeletonLine key={i} />
-            ))}
-        </div>
-    )
+interface UsersLoadingProps {
+    count?: number;
+    className?: string;
 }
+
+export const UsersLoading = ({ count = 6, className }: UsersLoadingProps) => (
+    <div
+        className={cn(
+            "mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3",
+            className,
+        )}
+    >
+        {Array.from({ length: count }).map((_, i) => (
+            <SkeletonUser key={i} />
+        ))}
+    </div>
+);

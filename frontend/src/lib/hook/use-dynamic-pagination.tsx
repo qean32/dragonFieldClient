@@ -16,23 +16,25 @@ export const useDynamicPagination = <T,>({
     const [skip, setSkip] = React.useState<number>(param.skip)
     const [result, setResult] = React.useState<T[]>([])
 
-    const { boolean: end, on: onEnd } = useBoolean()
+    const { boolean: end, on: onEnd, off: offEnd } = useBoolean()
     const { boolean: error } = useBoolean()
     const { boolean: loading, off: offLoading } = useBoolean(true)
 
     React.useEffect(() => {
-        onEnd()
+        offEnd()
         setSkip(0)
         setResult([])
     }, [param.search])
 
     React.useEffect(() => {
         const { data, limit } = fn({ ...param, skip })
-        setSkip(prev => prev + param.take)
-        setResult(prev => [...prev, ...data])
-        offLoading()
-        if (limit <= skip + param.take) {
-            onEnd()
+        if (data) {
+            setSkip(prev => prev + param.take)
+            setResult(prev => [...prev, ...data])
+            offLoading()
+            if (limit <= skip + param.take) {
+                onEnd()
+            }
         }
     }, [_next, param.search])
 

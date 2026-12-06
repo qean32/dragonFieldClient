@@ -33,7 +33,7 @@ export const GlobalLoading: React.FC<Props> = ({
                 aria-live="polite"
                 className={cn(
                     'fixed inset-0 z-100 flex flex-col items-center justify-center gap-7',
-                    'bg-darkness',
+                    'bg-dark',
                     'transition-opacity duration-300',
                     !boolean && 'pointer-events-none opacity-0',
                 )}

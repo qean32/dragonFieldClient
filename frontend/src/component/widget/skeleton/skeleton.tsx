@@ -3,8 +3,8 @@ import { cn } from "@/lib/func";
 
 interface SkeletonProps {
     className?: string;
-    h?: string;
-    w?: string;
+    h?: string | number;
+    w?: string | number;
 }
 
 export const Skeleton: React.FC<SkeletonProps> = ({
@@ -13,11 +13,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
     w = "100%",
 }) => (
     <div
-        className={cn(
-            "animate-pulse rounded-md bg-dark-secondary",
-            h ? `h-[${h}]` : "",
-            w ? `w-[${w}]` : "",
-            className,
-        )}
+        className={cn("animate-pulse skeleton rounded-md bg-dark-secondary", className)}
+        style={{ height: h, width: w }}
     />
 );

@@ -1,12 +1,13 @@
+import React from "react";
 import { cn } from "@/lib/func";
 import { Skeleton } from "./skeleton";
 
 interface SkeletonLineProps {
     className?: string;
     count?: number;
-    h?: string;
-    w?: string;
-    gap?: string;
+    h?: string | number;
+    w?: string | number;
+    gap?: string | number;
 }
 
 export const SkeletonLine: React.FC<SkeletonLineProps> = ({
@@ -16,13 +17,15 @@ export const SkeletonLine: React.FC<SkeletonLineProps> = ({
     w = "100%",
     gap = "0.5rem",
 }) => (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div
+        className={cn("flex flex-col", className)}
+        style={{ gap }}
+    >
         {Array.from({ length: count }).map((_, i) => (
             <Skeleton
                 key={i}
                 h={h}
                 w={i === count - 1 ? "60%" : w}
-                className={i < count - 1 ? "" : "mb-0"}
             />
         ))}
     </div>
