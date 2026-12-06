@@ -1,4 +1,5 @@
 import { toast_ } from "@/lib/func";
+import { authService } from "@/service";
 
 type ParsedError = { code: string; message: string };
 
@@ -29,7 +30,8 @@ export const handleRequest = async <T, R>({
         return response
     } catch (err) {
         const { code, message } = parseWailsError(err);
-        if (code == "") {
+        if (code == "Unauthenticated") {
+            authService.refresh()
         }
         console.log('error: ', code, message);
         errcallback()
