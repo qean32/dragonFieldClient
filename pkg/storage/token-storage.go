@@ -1,4 +1,4 @@
-package service
+package storage
 
 import (
 	"errors"
@@ -7,9 +7,10 @@ import (
 	"github.com/zalando/go-keyring"
 )
 
-var (
-	ErrTokenNotFound = errors.New("tokens not found")
-	ErrAccessEmpty   = errors.New("access token is empty")
+const (
+	keyringService = "my-wails-app"
+	keyAccess      = "access_token"
+	keyRefresh     = "refresh_token"
 )
 
 type TokenStorage interface {
@@ -22,72 +23,9 @@ type TokenService struct {
 	storage TokenStorage
 }
 
-func NewTokenService() *TokenService {
-	return &TokenService{storage: newPlatformStorage()}
-}
-
-func NewTokenServiceWithStorage(s TokenStorage) *TokenService {
-	return &TokenService{storage: s}
-}
-
-func (s *TokenService) Save(accessToken, refreshToken string) error {
-	if accessToken == "" {
-		return ErrAccessEmpty
-	}
-	if err := s.storage.Save(accessToken, refreshToken); err != nil {
-		return fmt.Errorf("save tokens: %w", err)
-	}
-	return nil
-}
-
-func (s *TokenService) Load() (string, string, error) {
-	access, refresh, err := s.storage.Load()
-	if err != nil {
-		return "", "", err
-	}
-	if access == "" {
-		return "", "", ErrTokenNotFound
-	}
-	return access, refresh, nil
-}
-
-func (s *TokenService) LoadAccess() (string, error) {
-	access, _, err := s.Load()
-	if err != nil {
-		return "", err
-	}
-	return access, nil
-}
-
-func (s *TokenService) LoadRefresh() (string, error) {
-	_, refresh, err := s.Load()
-	if err != nil {
-		return "", err
-	}
-	if refresh == "" {
-		return "", ErrTokenNotFound
-	}
-	return refresh, nil
-}
-
-func (s *TokenService) Delete() error {
-	if err := s.storage.Delete(); err != nil {
-		return fmt.Errorf("delete tokens: %w", err)
-	}
-	return nil
-}
-
-// --- keyringStorage ---
-
-const (
-	keyringService = "my-wails-app"
-	keyAccess      = "access_token"
-	keyRefresh     = "refresh_token"
-)
-
 type keyringStorage struct{}
 
-func newPlatformStorage() TokenStorage { return &keyringStorage{} }
+func NewPlatformStorage() TokenStorage { return &keyringStorage{} }
 
 func (k *keyringStorage) Save(accessToken, refreshToken string) error {
 	if refreshToken != "" {
@@ -107,7 +45,7 @@ func (k *keyringStorage) Load() (string, string, error) {
 	access, err := keyring.Get(keyringService, keyAccess)
 	if err != nil {
 		if errors.Is(err, keyring.ErrNotFound) {
-			return "", "", ErrTokenNotFound
+			return "", "", fmt.Errorf("no access token: %w", err)
 		}
 		return "", "", fmt.Errorf("load access token: %w", err)
 	}

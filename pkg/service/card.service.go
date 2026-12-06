@@ -7,9 +7,9 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/types/known/structpb"
 
-	"dragonfieldclient/client"
 	card "dragonfieldclient/gen/api/card"
-	"dragonfieldclient/model"
+	"dragonfieldclient/pkg/client"
+	"dragonfieldclient/pkg/model"
 )
 
 const rpcTimeout = 10 * time.Second

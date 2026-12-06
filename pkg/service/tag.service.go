@@ -5,9 +5,9 @@ import (
 
 	"google.golang.org/grpc"
 
-	"dragonfieldclient/client"
 	tag "dragonfieldclient/gen/api/tag"
-	"dragonfieldclient/model"
+	"dragonfieldclient/pkg/client"
+	"dragonfieldclient/pkg/model"
 )
 
 type TagService struct {

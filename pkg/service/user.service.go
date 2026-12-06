@@ -2,12 +2,13 @@ package service
 
 import (
 	"context"
+	"fmt"
 
 	"google.golang.org/grpc"
 
-	"dragonfieldclient/client"
 	user "dragonfieldclient/gen/api/user"
-	"dragonfieldclient/model"
+	"dragonfieldclient/pkg/client"
+	"dragonfieldclient/pkg/model"
 )
 
 type UserService struct {
@@ -39,6 +40,7 @@ func (s *UserService) UpdateUser(name, email, bio *string) (model.User, error) {
 func (s *UserService) GetUser(id int32) (model.User, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
+	fmt.Println(s.auth.Access() + "zxc")
 	res, err := s.client.GetUser(ctx, s.auth.Access(), id)
 	if err != nil {
 		return model.User{}, toErrDTO(err)

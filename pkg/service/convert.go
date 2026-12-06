@@ -7,7 +7,7 @@ import (
 	category "dragonfieldclient/gen/api/category"
 	tag "dragonfieldclient/gen/api/tag"
 	user "dragonfieldclient/gen/api/user"
-	"dragonfieldclient/model"
+	"dragonfieldclient/pkg/model"
 )
 
 func cardToModel(c *card.Card) model.Card {

@@ -1,8 +1,9 @@
 package main
 
 import (
-	"dragonfieldclient/client"
-	"dragonfieldclient/service"
+	"context"
+	"dragonfieldclient/pkg/client"
+	"dragonfieldclient/pkg/service"
 	"embed"
 	"log"
 	"time"
@@ -17,13 +18,12 @@ func init() {
 }
 
 func main() {
+	auth := client.NewAuthState()
 	conn, err := client.Dial("localhost:50051")
 	if err != nil {
 		log.Fatalf("grpc dial: %v", err)
 	}
 	defer conn.Close()
-
-	auth := client.NewAuthState()
 
 	app := application.New(application.Options{
 		Name:        "dragonfield",
@@ -69,4 +69,19 @@ func main() {
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+type tokenAuth struct {
+	token string
+}
+
+func (t *tokenAuth) GetRequestMetadata(ctx context.Context, uri ...string) (map[string]string, error) {
+	return map[string]string{
+		"authorization": "Bearer " + t.token,
+	}, nil
+}
+
+// Если соединение insecure (локально) — false. Для TLS — true.
+func (t *tokenAuth) RequireTransportSecurity() bool {
+	return true // или false для локальной разработки
 }
