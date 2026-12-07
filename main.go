@@ -4,6 +4,7 @@ import (
 	"dragonfieldclient/pkg/client"
 	"dragonfieldclient/pkg/service"
 	"embed"
+	"fmt"
 	"log"
 	"time"
 
@@ -17,10 +18,10 @@ func init() {
 }
 
 func main() {
-	auth := client.NewAuthState()
-	tokenSvc := service.NewTokenService()
-	if access, refresh, err := tokenSvc.Load(); err == nil {
-		auth.Set(access, refresh)
+	token := service.NewTokenService()
+
+	if access, refresh, err := token.Load(); err == nil {
+		fmt.Println(access, refresh, "ТОКЕНЫ В ПАМЯТИ")
 	} else {
 		log.Printf("загрузка токенов из хранилища: %v", err)
 	}
@@ -35,12 +36,12 @@ func main() {
 		Name:        "dragonfield",
 		Description: "dragonfield client",
 		Services: []application.Service{
-			application.NewService(service.NewCardService(conn, auth)),
-			application.NewService(service.NewCategoryService(conn, auth)),
-			application.NewService(service.NewTagService(conn, auth)),
-			application.NewService(service.NewUserService(conn, auth)),
-			application.NewService(service.NewAuthService(conn, auth)),
-			application.NewService(service.NewTokenService()),
+			application.NewService(service.NewCardService(conn, token)),
+			application.NewService(service.NewCategoryService(conn, token)),
+			application.NewService(service.NewTagService(conn, token)),
+			application.NewService(service.NewUserService(conn, token)),
+			application.NewService(service.NewAuthService(conn, token)),
+			application.NewService(token),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),

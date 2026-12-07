@@ -1,9 +1,10 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { cn } from '@/lib/func';
+import { cn, handleRequest } from '@/lib/func';
 import { SidebarItem } from './sidebar-item';
 import { ArrowIcon, BookIcon, CommunityIcon, ForgeIcon, HomeIcon, LogoIcon } from '@/assets/icon';
-import { useBack, useTrySetUser } from '@/lib/hook';
+import { useBack, useTrySetUser, useUser } from '@/lib/hook';
 import { ProfileAvatar } from '@/component/ui/profile/profile-avatar';
+import { authService } from '@/service';
 
 interface Props {
     className?: string;
@@ -12,6 +13,7 @@ interface Props {
 export const Sidebar = ({ className }: Props) => {
     const navigate = useNavigate();
     const { pathname } = useLocation();
+    const { clear } = useUser()
     const goBack = useBack()
     useTrySetUser()
 
@@ -34,6 +36,17 @@ export const Sidebar = ({ className }: Props) => {
                     icon={<ArrowIcon className='rotate-90' />}
                     label="Назад"
                     onClick={() => goBack()}
+                />
+                <SidebarItem
+                    icon={<ArrowIcon className='rotate-90' />}
+                    label="Выход"
+                    onClick={() => handleRequest<null, void>({
+                        data: null,
+                        fetch: authService.logout,
+                        callback: () => {
+                            clear()
+                        }
+                    })}
                 />
                 <SidebarItem
                     icon={<HomeIcon />}

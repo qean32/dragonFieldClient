@@ -12,7 +12,7 @@ import (
 
 type UserService struct {
 	client *client.UserClient
-	auth   *client.AuthState
+	tokens *TokenService
 }
 
 type UserListResult struct {
@@ -20,14 +20,28 @@ type UserListResult struct {
 	Total int32        `json:"total"`
 }
 
-func NewUserService(conn *grpc.ClientConn, auth *client.AuthState) *UserService {
-	return &UserService{client: client.NewUserClient(conn), auth: auth}
+func NewUserService(conn *grpc.ClientConn, tokens *TokenService) *UserService {
+	return &UserService{client: client.NewUserClient(conn), tokens: tokens}
+}
+
+func (s *UserService) accessToken() (string, error) {
+	token, err := s.tokens.LoadAccess()
+	if err != nil {
+		return "", toErrDTO(err)
+	}
+	return token, nil
 }
 
 func (s *UserService) UpdateUser(name, email, bio *string) (model.User, error) {
+	token, err := s.accessToken()
+	if err != nil {
+		return model.User{}, err
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
-	res, err := s.client.UpdateUser(ctx, s.auth.Access(), &user.UpdateUserRequest{
+
+	res, err := s.client.UpdateUser(ctx, token, &user.UpdateUserRequest{
 		Name: name, Email: email, Bio: bio,
 	})
 	if err != nil {
@@ -37,9 +51,15 @@ func (s *UserService) UpdateUser(name, email, bio *string) (model.User, error) {
 }
 
 func (s *UserService) GetUser(id int32) (model.User, error) {
+	token, err := s.accessToken()
+	if err != nil {
+		return model.User{}, err
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
-	res, err := s.client.GetUser(ctx, s.auth.Access(), id)
+
+	res, err := s.client.GetUser(ctx, token, id)
 	if err != nil {
 		return model.User{}, toErrDTO(err)
 	}
@@ -47,9 +67,15 @@ func (s *UserService) GetUser(id int32) (model.User, error) {
 }
 
 func (s *UserService) GetUsers(skip, take int32) (UserListResult, error) {
+	token, err := s.accessToken()
+	if err != nil {
+		return UserListResult{Users: make([]model.User, 0)}, err
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
-	res, err := s.client.GetUsers(ctx, s.auth.Access(), &user.GetUsersRequest{Skip: skip, Take: take})
+
+	res, err := s.client.GetUsers(ctx, token, &user.GetUsersRequest{Skip: skip, Take: take})
 	if err != nil {
 		return UserListResult{
 			Users: make([]model.User, 0),
