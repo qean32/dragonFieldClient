@@ -19,7 +19,6 @@ export const FilterCatalog = ({ className }: Props) => {
     );
     useTrySetCategory()
     const { categories } = useCategory()
-    console.log(categories?.category)
 
     return (
         <FormProvider {...form}>
@@ -47,7 +46,7 @@ export const FilterCatalog = ({ className }: Props) => {
                         <Select
                             icon={<LogoIcon />}
                             title="Категория"
-                            options={categories?.category?.length ? categories?.category?.map(item => {
+                            options={categories ? categories?.map(item => {
                                 return {
                                     value: item.id,
                                     label: item.name

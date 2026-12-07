@@ -3,7 +3,7 @@ import { useDynamicPagination } from "@/lib/hook"
 import { idType, paginationAttrType } from "@/model"
 import { Fragment } from "react/jsx-runtime"
 import { Button } from "../ui"
-import { EndNotification, NoFoundNotification } from "../widget"
+import { NoFoundNotification } from "../widget"
 
 interface Props<T extends idType> {
     className?: string
@@ -22,14 +22,14 @@ export const DynamicPagination = <T extends idType>({
 
     return (
         <>
-            {result && <div className={cn('flex flex-col', className)}>
+            {result && <div className={cn('', className)}>
                 {result.map(item => (
                     <Fragment key={item.id}>{renderItem(item)}</Fragment>
                 ))}
             </div>}
             {loading && <Loading />}
             {result.length == 0 && !loading && <NoFoundNotification message="Ничего не найдено!" />}
-            {end && result.length != 0 && <EndNotification />}
+            {/* {end && result.length != 0 && <EndNotification />} */}
             {error && <ErrorNotification />}
             {!end && (
                 <Button className="mt-5"

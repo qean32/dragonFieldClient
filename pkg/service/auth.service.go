@@ -60,7 +60,6 @@ func (s *AuthService) Refresh() (AuthResult, error) {
 
 	res, err := s.client.Refresh(ctx, refresh)
 	if err != nil {
-		// refresh невалиден — чистим хранилище, чтобы не зациклиться на битом токене
 		_ = s.tokens.Delete()
 		return AuthResult{}, toErrDTO(err)
 	}

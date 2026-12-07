@@ -49,8 +49,8 @@ export class AuthService {
         await ChangePassword(data.password);
     }
 
-    async updateProfile(name?: string, email?: string, bio?: string): Promise<User> {
-        return UpdateUser(name ?? null, email ?? null, bio ?? null);
+    async updateProfile(name?: string, bio?: string): Promise<User> {
+        return UpdateUser(name ?? null, bio ?? null);
     }
 
     async me(id: number): Promise<User> {

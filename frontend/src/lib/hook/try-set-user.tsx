@@ -10,12 +10,10 @@ export const useTrySetUser = () => {
     useEffect(() => {
         ; (async () => {
             try {
-                const [access, refresh] = await Load()
-                console.log("DEBUG", access, "/", refresh)
+                const [access, _] = await Load()
                 if (!access) { setUser(null); return }
 
                 const payload = decodeJwt(access) as { exp?: number }
-                console.log("DEBUG ", payload)
                 setUser(payload as User)
             } catch {
                 setUser(null)

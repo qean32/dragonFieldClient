@@ -26,7 +26,6 @@ export const handleRequest = async <T, R>({
     const run = async (retried: boolean): Promise<R | undefined> => {
         try {
             const response = await fetch(data);
-            console.log(response)
             callback(response);
             return response;
         } catch (err) {

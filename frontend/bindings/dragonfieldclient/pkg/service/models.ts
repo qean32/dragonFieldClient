@@ -17,7 +17,26 @@ export interface CardListResult {
 }
 
 export interface CategoryListResult {
-    "category": model$0.Category[] | null;
+    "categories": model$0.Category[] | null;
+}
+
+export interface CreateCardInput {
+    "categoryId": number;
+    "subCategoryId": number;
+    "name": string;
+    "subtitle": string;
+    "description": string;
+    "label": FileUploadInput | null;
+    "gallery": FileUploadInput[] | null;
+    "tagIds": number[] | null;
+    "relatedIds": number[] | null;
+    "attributes": { [_ in string]?: any } | null;
+}
+
+export interface FileUploadInput {
+    "filename": string;
+    "mimeType": string;
+    "content": string | null;
 }
 
 export interface TagListResult {
@@ -28,12 +47,11 @@ export interface UpdateCardInput {
     "id": number;
     "categoryId": number | null;
     "subCategoryId": number | null;
-    "authorId": number | null;
     "name": string | null;
     "subtitle": string | null;
     "description": string | null;
-    "label": string | null;
-    "gallery": string[] | null;
+    "label": FileUploadInput | null;
+    "gallery": FileUploadInput[] | null;
     "tagIds": number[] | null;
     "relatedIds": number[] | null;
     "attributes": { [_ in string]?: any } | null;

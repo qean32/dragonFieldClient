@@ -5,9 +5,24 @@ import {
     UpdateCard,
     DeleteCard,
 } from "../../bindings/dragonfieldclient/pkg/service/cardservice";
-import { CardListResult } from "../../bindings/dragonfieldclient/pkg/service/index";
+import type {
+    CardListResult,
+    FileUploadInput,
+} from "../../bindings/dragonfieldclient/pkg/service/index";
 import type { Card } from "../../bindings/dragonfieldclient/pkg/model/models";
 import type { cardFormSchema } from "@/model/schema";
+import { blobFile } from "@/lib/func"; // подгоните путь
+
+const toUpload = async (file: File): Promise<FileUploadInput> => {
+    const dataUrl = await blobFile(file);
+    // dataUrl = "data:image/jpeg;base64,/9j/4AAQ..."
+    const base64 = dataUrl.split(",", 2)[1] ?? "";
+    return {
+        filename: file.name,
+        mimeType: file.type,
+        content: base64,
+    };
+};
 
 export interface CardFilters {
     skip?: number;
@@ -19,20 +34,39 @@ export interface CardFilters {
     tagIds?: number[];
 }
 
+export interface UpdateCardInput {
+    id: number;
+    categoryId?: number;
+    subCategoryId?: number;
+    name?: string;
+    subtitle?: string;
+    description?: string;
+    label?: FileUploadInput;
+    gallery?: FileUploadInput[];
+    tagIds?: number[];
+    relatedIds?: number[];
+    attributes?: Record<string, unknown>;
+}
+
 export class CardService {
     async create(data: cardFormSchema): Promise<Card> {
-        return CreateCard(
-            data.categoryId,
-            data.subCategoryId,
-            data.name,
-            data.subtitle,
-            data.description,
-            "",              // label — см. примечание ниже
-            [],              // gallery — файлы грузятся отдельным RPC, см. ниже
-            [],              // tagIds
-            [],              // relatedIds
-            data.attributes ?? {},
-        );
+        const label = data.label ? await toUpload(data.label) : null;
+        const gallery = data.gallery
+            ? await Promise.all(data.gallery.map(toUpload))
+            : null;
+
+        return CreateCard({
+            categoryId: data.categoryId,
+            subCategoryId: data.subCategoryId,
+            name: data.name,
+            subtitle: data.subtitle,
+            description: data.description,
+            label,
+            gallery,
+            tagIds: data.tagIds ?? [],
+            relatedIds: data.relatedIds ?? [],
+            attributes: data.attributes ?? {},
+        });
     }
 
     async get(id: number): Promise<Card> {
@@ -51,25 +85,14 @@ export class CardService {
         );
     }
 
-    async update(req: {
-        id: number;
-        categoryId?: number;
-        subCategoryId?: number;
-        authorId?: number;
-        name?: string;
-        subtitle?: string;
-        description?: string;
-        label?: string;
-        gallery?: string[];
-        tagIds?: number[];
-        relatedIds?: number[];
-        attributes?: Record<string, unknown>;
-    }): Promise<Card> {
+    async update(req: UpdateCardInput): Promise<Card> {
+        if (!req.id) {
+            throw new Error("update: id is required");
+        }
         return UpdateCard({
             id: req.id,
             categoryId: req.categoryId ?? null,
             subCategoryId: req.subCategoryId ?? null,
-            authorId: req.authorId ?? null,
             name: req.name ?? null,
             subtitle: req.subtitle ?? null,
             description: req.description ?? null,
@@ -77,11 +100,14 @@ export class CardService {
             gallery: req.gallery ?? [],
             tagIds: req.tagIds ?? [],
             relatedIds: req.relatedIds ?? [],
-            attributes: req.attributes ?? {},
+            attributes: req.attributes ?? null,
         });
     }
 
     async delete(id: number): Promise<void> {
+        if (!id) {
+            throw new Error("delete: id is required");
+        }
         await DeleteCard(id);
     }
 }

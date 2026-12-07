@@ -17,10 +17,10 @@ export function GetUser(id: number): $CancellablePromise<model$0.User> {
     return $Call.ByID(1720419537, id);
 }
 
-export function GetUsers(skip: number, take: number): $CancellablePromise<$models.UserListResult> {
-    return $Call.ByID(262261510, skip, take);
+export function GetUsers(skip: number, take: number, search: string | null): $CancellablePromise<$models.UserListResult> {
+    return $Call.ByID(262261510, skip, take, search);
 }
 
-export function UpdateUser(name: string | null, email: string | null, bio: string | null): $CancellablePromise<model$0.User> {
-    return $Call.ByID(3638499368, name, email, bio);
+export function UpdateUser(name: string | null, bio: string | null): $CancellablePromise<model$0.User> {
+    return $Call.ByID(3638499368, name, bio);
 }

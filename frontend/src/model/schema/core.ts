@@ -35,16 +35,6 @@ export const description = z
     .optional()
     .default("");
 
-export const galleryFiles = z
-    .array(
-        z
-            .file()
-            .refine((f) => f.type.startsWith("image/"), "Только изображения"),
-    )
-    .default([]);
-
-export const labelFile = z.file().optional();
-
 export const attributes = z.record(z.string(), z.unknown()).default({});
 
 export const confirmPassword = (
@@ -59,3 +49,12 @@ export const confirmPassword = (
         });
     }
 };
+
+export const labelFile = z
+    .instanceof(File)
+    .nullable()
+    .refine((f) => !f || f.type.startsWith("image/"), "label must be an image");
+
+export const galleryFiles = z
+    .array(z.instanceof(File).refine((f) => f.type.startsWith("image/"), "gallery items must be images"))
+    .nullable();

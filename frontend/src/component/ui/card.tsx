@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { cn } from '@/lib/func';
+import { cn, getStaticUrl } from '@/lib/func';
 import type { Card as CardModel } from '@/model';
 
 interface Props {
@@ -31,7 +31,7 @@ export const Card = ({ data, variant = 'grid', className }: Props) => {
             <div className="relative mb-2 aspect-2/3 w-full shrink-0 overflow-hidden rounded-xl bg-dark-card">
                 {image ? (
                     <img
-                        src={image}
+                        src={getStaticUrl(image)}
                         alt={title}
                         loading="lazy"
                         className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-101"

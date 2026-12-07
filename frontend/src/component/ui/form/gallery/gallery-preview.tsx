@@ -1,4 +1,4 @@
-import { cn } from '@/lib/func';
+import { cn, getStaticUrl } from '@/lib/func';
 
 interface Props {
     previews: string[];
@@ -23,7 +23,7 @@ export const GalleryPreview = ({ previews, removing, onRemove }: Props) => {
                         )}
                     >
                         <img
-                            src={url}
+                            src={getStaticUrl(url)}
                             alt={`Фото ${idx + 1}`}
                             loading="lazy"
                             className={cn(

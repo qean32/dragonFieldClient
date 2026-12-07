@@ -7,8 +7,6 @@ import { useTrySetUser } from "./lib/hook"
 
 export const Router = () => {
     useTrySetUser()
-    console.log('rerender')
-
     return (
         <BrowserRouter>
             <GlobalLoading />

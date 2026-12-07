@@ -33,6 +33,7 @@ export const Catalog = () => {
                             skip: 0,
                             take: 10
                         }}
+                        className='grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-5 min-[900px]:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 transition duration-1000'
                         arrayKey='cards'
                         ErrorNotification={() => <ErrorNotification
                             title="Каталог"

@@ -13,8 +13,8 @@ import * as model$0 from "../model/models.js";
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
-export function CreateCard(categoryId: number, subCategoryId: number, name: string, subtitle: string, description: string, label: string, gallery: string[] | null, tagIds: number[] | null, relatedIds: number[] | null, attributes: { [_ in string]?: any } | null): $CancellablePromise<model$0.Card> {
-    return $Call.ByID(2761002189, categoryId, subCategoryId, name, subtitle, description, label, gallery, tagIds, relatedIds, attributes);
+export function CreateCard($in: $models.CreateCardInput): $CancellablePromise<model$0.Card> {
+    return $Call.ByID(2761002189, $in);
 }
 
 export function DeleteCard(id: number): $CancellablePromise<void> {
@@ -29,6 +29,6 @@ export function GetCards(skip: number, take: number, categoryId: number | null, 
     return $Call.ByID(3664089252, skip, take, categoryId, subCategoryId, authorId, search, tagIds);
 }
 
-export function UpdateCard(req: $models.UpdateCardInput): $CancellablePromise<model$0.Card> {
-    return $Call.ByID(3344582272, req);
+export function UpdateCard($in: $models.UpdateCardInput): $CancellablePromise<model$0.Card> {
+    return $Call.ByID(3344582272, $in);
 }

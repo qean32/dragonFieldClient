@@ -12,13 +12,13 @@ export class UserService {
         return GetUser(id);
     }
 
-    async list({ skip = 0, take = 50 }: paginationAttrType): Promise<UserListResult> {
-        const { users, total } = await GetUsers(skip, take);
+    async list({ skip = 0, take = 50, search = "" }: paginationAttrType & { search: string }): Promise<UserListResult> {
+        const { users, total } = await GetUsers(skip, take, search);
         return { users, total };
     }
 
-    async update(name?: string, email?: string, bio?: string): Promise<User> {
-        return UpdateUser(name ?? null, email ?? null, bio ?? null);
+    async update(name?: string, bio?: string): Promise<User> {
+        return UpdateUser(name ?? null, bio ?? null);
     }
 }
 

@@ -16,11 +16,9 @@ export function SubCategorySelect({
 
     const subCategories = useMemo(() => {
         if (!categories || categoryId == null) return [];
-        console.log(categories)
-        const cat = categories?.category.find((c) => c.id === categoryId);
+        const cat = categories.find((c) => c.id === categoryId);
         return cat?.subCategories ?? [];
     }, [categories, categoryId]);
-    console.log(subCategories)
 
     return (
         <Select

@@ -12,7 +12,7 @@ export const useTrySetCategory = () => {
             fetch: categoryService.list,
             callback: (data) => {
                 // @ts-ignore
-                setCategories(data)
+                setCategories(data.categories)
             }
         })
     }, [setCategories])

@@ -1,47 +1,54 @@
 package main
 
 import (
-	"dragonfieldclient/pkg/client"
-	"dragonfieldclient/pkg/service"
 	"embed"
-	"fmt"
+	"errors"
 	"log"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+
+	"dragonfieldclient/pkg/client"
+	"dragonfieldclient/pkg/service"
 )
 
 var assets embed.FS
+
+const grpcAddr = "localhost:50051"
 
 func init() {
 	application.RegisterEvent[string]("time")
 }
 
 func main() {
-	token := service.NewTokenService()
+	tokens := service.NewTokenService()
 
-	if access, refresh, err := token.Load(); err == nil {
-		fmt.Println(access, refresh, "ТОКЕНЫ В ПАМЯТИ")
+	if access, refresh, err := tokens.Load(); err != nil {
+		log.Printf("load tokens: %v", err)
 	} else {
-		log.Printf("загрузка токенов из хранилища: %v", err)
+		log.Printf("tokens loaded: access=%v refresh=%v", access != "", refresh != "")
 	}
 
-	conn, err := client.Dial("localhost:50051")
+	conn, err := client.Dial(grpcAddr)
 	if err != nil {
-		log.Fatalf("grpc dial: %v", err)
+		log.Fatalf("grpc dial %s: %v", grpcAddr, err)
 	}
-	defer conn.Close()
+	defer func() {
+		if err := conn.Close(); err != nil && !errors.Is(err, errors.ErrUnsupported) {
+			log.Printf("grpc close: %v", err)
+		}
+	}()
 
 	app := application.New(application.Options{
 		Name:        "dragonfield",
 		Description: "dragonfield client",
 		Services: []application.Service{
-			application.NewService(service.NewCardService(conn, token)),
-			application.NewService(service.NewCategoryService(conn, token)),
-			application.NewService(service.NewTagService(conn, token)),
-			application.NewService(service.NewUserService(conn, token)),
-			application.NewService(service.NewAuthService(conn, token)),
-			application.NewService(token),
+			application.NewService(service.NewAuthService(conn, tokens)),
+			application.NewService(service.NewUserService(conn, tokens)),
+			application.NewService(service.NewCardService(conn, tokens)),
+			application.NewService(service.NewCategoryService(conn, tokens)),
+			application.NewService(service.NewTagService(conn, tokens)),
+			application.NewService(tokens),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -52,11 +59,11 @@ func main() {
 	})
 
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:     "",
+		Title:     "dragonfield",
 		Width:     1000,
 		Height:    618,
-		MinHeight: 618,
 		MinWidth:  1000,
+		MinHeight: 618,
 		Mac: application.MacWindow{
 			InvisibleTitleBarHeight: 50,
 			Backdrop:                application.MacBackdropTranslucent,
@@ -67,9 +74,15 @@ func main() {
 	})
 
 	go func() {
+		ticker := time.NewTicker(time.Second)
+		defer ticker.Stop()
 		for {
-			app.Event.Emit("time", time.Now().Format(time.RFC1123))
-			time.Sleep(time.Second)
+			select {
+			case <-ticker.C:
+				app.Event.Emit("time", time.Now().Format(time.RFC1123))
+			case <-app.Context().Done():
+				return
+			}
 		}
 	}()
 
