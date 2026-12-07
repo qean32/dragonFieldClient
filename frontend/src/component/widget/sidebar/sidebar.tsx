@@ -1,5 +1,4 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Logo } from '@/component/ui';
 import { cn } from '@/lib/func';
 import { SidebarItem } from './sidebar-item';
 import { ArrowIcon, BookIcon, CommunityIcon, ForgeIcon, HomeIcon, LogoIcon } from '@/assets/icon';
@@ -27,10 +26,6 @@ export const Sidebar = ({ className }: Props) => {
                 className,
             )}
         >
-            <div className="mb-4">
-                <Logo size="icon-md" />
-            </div>
-
             <nav
                 className="flex min-h-0 w-full flex-1 flex-col items-center gap-2 scrollbar-none"
                 aria-label="Основная навигация"
@@ -54,7 +49,7 @@ export const Sidebar = ({ className }: Props) => {
                 />
                 <SidebarItem
                     icon={<ForgeIcon />}
-                    label="Создать"
+                    label="ПОльзователи"
                     onClick={() => navigate('/users')}
                     active={isActive('/users')}
                 />
@@ -75,21 +70,22 @@ export const Sidebar = ({ className }: Props) => {
                 />
                 <SidebarItem
                     icon={<CommunityIcon />}
-                    label="auth"
+                    label="reset-psw"
                     onClick={() => navigate('/reset-psw')}
                     active={isActive('/reset-psw')}
                 />
                 <SidebarItem
                     icon={<CommunityIcon />}
-                    label="auth"
+                    label="change-psw"
                     onClick={() => navigate('/change-psw')}
                     active={isActive('/change-psw')}
                 />
+                -
                 <SidebarItem
-                    icon={<LogoIcon />}
-                    label="test"
-                    onClick={() => navigate('/test')}
-                    active={isActive('/test')}
+                    icon={<CommunityIcon />}
+                    label="categories"
+                    onClick={() => navigate('/categories')}
+                    active={isActive('/categories')}
                 />
             </nav>
 

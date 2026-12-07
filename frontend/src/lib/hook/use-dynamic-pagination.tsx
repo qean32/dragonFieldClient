@@ -1,6 +1,7 @@
 import React from "react";
 import { useBoolean } from ".";
 import { paginationAttrType } from "@/model";
+import { handleRequest } from "../func";
 
 type AttrType = {
     fn: Function,
@@ -27,15 +28,25 @@ export const useDynamicPagination = <T,>({
     }, [param.search])
 
     React.useEffect(() => {
-        const { data, limit } = fn({ ...param, skip })
-        if (data) {
-            setSkip(prev => prev + param.take)
-            setResult(prev => [...prev, ...data])
-            offLoading()
-            if (limit <= skip + param.take) {
-                onEnd()
+
+        (async () => {
+            const res = await handleRequest<typeof param, { data: T[]; limit: number }>({
+                data: { ...param, skip },
+                // @ts-ignore
+                fetch: fn,
+            });
+            if (res && res.data) {
+                const { data, limit } = res;
+                setResult((prev) => [...prev, ...data]);
+                setSkip((prev) => {
+                    const nextSkip = prev + param.take;
+                    if (limit <= nextSkip) onEnd();
+                    return nextSkip;
+                });
+                offLoading()
             }
-        }
+        })();
+
     }, [_next, param.search])
 
     return { result, next, loading, end, error }

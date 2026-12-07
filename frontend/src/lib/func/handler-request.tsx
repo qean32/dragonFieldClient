@@ -5,36 +5,42 @@ type ParsedError = { code: string; message: string };
 
 function parseWailsError(e: unknown): ParsedError {
     const raw = e instanceof Error ? e.message : String(e);
-    const m = raw.match(/^(\w+):\s*(.*)$/);
+    const m = raw.match(/^([A-Za-z][\w]*):\s*([\s\S]*)$/);
     if (m) return { code: m[1], message: m[2] };
-
-    return { code: 'Unknown', message: raw };
+    return { code: "Unknown", message: raw };
 }
 
 type ArgsType<T, R> = {
-    fetch: (data: T) => Promise<R>
-    data: T
-    callback?: (data: R) => void,
-    errcallback?: () => void,
-}
+    fetch: (data: T) => Promise<R>;
+    data: T;
+    callback?: (data: R) => void;
+    errcallback?: () => void;
+};
 
 export const handleRequest = async <T, R>({
     data,
     fetch,
     callback = () => { },
     errcallback = () => { },
-}: ArgsType<T, R>) => {
+}: ArgsType<T, R>): Promise<R | undefined> => {
     try {
-        const response = await fetch(data)
-        callback(response)
-        return response
+        const response = await fetch(data);
+        callback(response);
+        console.log("DEBUG ", response)
+        return response;
     } catch (err) {
         const { code, message } = parseWailsError(err);
-        if (code == "Unauthenticated") {
-            authService.refresh()
+
+        if (code === "Unauthenticated") {
+            try {
+                await authService.refresh();
+            } catch {
+            }
         }
-        console.log('error: ', code, message);
-        errcallback()
-        toast_(message)
+
+        console.error("error:", code, message);
+        errcallback();
+        toast_(message);
+        return undefined;
     }
-}
+};
