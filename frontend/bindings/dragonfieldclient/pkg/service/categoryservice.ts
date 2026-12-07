@@ -32,7 +32,3 @@ export function DeleteSubCategory(id: number): $CancellablePromise<void> {
 export function GetCategories(): $CancellablePromise<$models.CategoryListResult> {
     return $Call.ByID(1492200015);
 }
-
-export function GetSubCategories(categoryId: number | null): $CancellablePromise<$models.SubCategoryListResult> {
-    return $Call.ByID(1993682987, categoryId);
-}

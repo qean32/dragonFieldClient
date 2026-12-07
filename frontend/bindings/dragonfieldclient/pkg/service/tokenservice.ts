@@ -24,3 +24,11 @@ export function LoadRefresh(): $CancellablePromise<string> {
 export function Save(accessToken: string, refreshToken: string): $CancellablePromise<void> {
     return $Call.ByID(1689410437, accessToken, refreshToken);
 }
+
+export function UpdateAccess(accessToken: string): $CancellablePromise<void> {
+    return $Call.ByID(3343038167, accessToken);
+}
+
+export function UpdateRefresh(refreshToken: string): $CancellablePromise<void> {
+    return $Call.ByID(2998124536, refreshToken);
+}

@@ -23,24 +23,33 @@ export const handleRequest = async <T, R>({
     callback = () => { },
     errcallback = () => { },
 }: ArgsType<T, R>): Promise<R | undefined> => {
-    try {
-        const response = await fetch(data);
-        callback(response);
-        console.log("DEBUG ", response)
-        return response;
-    } catch (err) {
-        const { code, message } = parseWailsError(err);
+    const run = async (retried: boolean): Promise<R | undefined> => {
+        try {
+            const response = await fetch(data);
+            console.log(response)
+            callback(response);
+            return response;
+        } catch (err) {
+            const { code, message } = parseWailsError(err);
 
-        if (code === "Unauthenticated") {
-            try {
-                await authService.refresh();
-            } catch {
+            if (code === "Unauthenticated" && !retried) {
+                try {
+                    await authService.refresh();
+                } catch (refreshErr) {
+                    console.error("refresh failed:", refreshErr);
+                    errcallback();
+                    toast_(message);
+                    return undefined;
+                }
+                return run(true);
             }
-        }
 
-        console.error("error:", code, message);
-        errcallback();
-        toast_(message);
-        return undefined;
-    }
+            console.error("error:", code, message);
+            errcallback();
+            toast_(message);
+            return undefined;
+        }
+    };
+
+    return run(false);
 };

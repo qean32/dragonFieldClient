@@ -12,12 +12,13 @@ interface Props<T extends idType> {
     param: { search: string } & paginationAttrType
     Loading: React.ComponentType
     ErrorNotification: React.ComponentType
+    arrayKey?: string
 }
 
 export const DynamicPagination = <T extends idType>({
-    className, renderItem, fn, param, ErrorNotification, Loading,
+    className, renderItem, fn, param, ErrorNotification, Loading, arrayKey
 }: Props<T>) => {
-    const { result, loading, end, next, error } = useDynamicPagination<T>({ fn, param })
+    const { result, loading, end, next, error } = useDynamicPagination<T>({ fn, param, arrayKey })
 
     return (
         <>
@@ -27,8 +28,8 @@ export const DynamicPagination = <T extends idType>({
                 ))}
             </div>}
             {loading && <Loading />}
-            {result.length === 0 && !loading && <NoFoundNotification message="Ничего не найдено!" />}
-            {end && <EndNotification />}
+            {result.length == 0 && !loading && <NoFoundNotification message="Ничего не найдено!" />}
+            {end && result.length != 0 && <EndNotification />}
             {error && <ErrorNotification />}
             {!end && (
                 <Button className="mt-5"

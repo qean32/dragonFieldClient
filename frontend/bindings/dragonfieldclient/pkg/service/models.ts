@@ -20,10 +20,6 @@ export interface CategoryListResult {
     "category": model$0.Category[] | null;
 }
 
-export interface SubCategoryListResult {
-    "subcategory": model$0.SubCategory[] | null;
-}
-
 export interface TagListResult {
     "tags": model$0.Tag[] | null;
 }

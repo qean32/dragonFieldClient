@@ -32,10 +32,6 @@ func (c *CategoryClient) CreateSubCategory(ctx context.Context, token string, re
 	return c.cc.CreateSubCategory(WithAuth(ctx, token), req)
 }
 
-func (c *CategoryClient) GetSubCategories(ctx context.Context, token string, req *category.GetSubCategoriesRequest) (*category.GetSubCategoriesResponse, error) {
-	return c.cc.GetSubCategories(WithAuth(ctx, token), req)
-}
-
 func (c *CategoryClient) DeleteSubCategory(ctx context.Context, token string, id int32) error {
 	_, err := c.cc.DeleteSubCategory(WithAuth(ctx, token), &category.DeleteSubCategoryRequest{Id: id})
 	return err

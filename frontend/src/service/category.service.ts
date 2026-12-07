@@ -3,11 +3,10 @@ import {
     GetCategories,
     DeleteCategory,
     CreateSubCategory,
-    GetSubCategories,
     DeleteSubCategory,
 } from "../../bindings/dragonfieldclient/pkg/service/categoryservice";
 import type { Category, SubCategory } from "../../bindings/dragonfieldclient/pkg/model/models";
-import { CategoryListResult, SubCategoryListResult } from "../../bindings/dragonfieldclient/pkg/service";
+import { CategoryListResult } from "../../bindings/dragonfieldclient/pkg/service";
 
 export class CategoryService {
     async create(name: string): Promise<Category> {
@@ -24,10 +23,6 @@ export class CategoryService {
 
     async createSub(categoryId: number, name: string): Promise<SubCategory> {
         return CreateSubCategory(categoryId, name);
-    }
-
-    async listSub(categoryId?: number | null): Promise<SubCategoryListResult> {
-        return GetSubCategories(categoryId ?? null);
     }
 
     async deleteSub(id: number): Promise<void> {

@@ -8,7 +8,7 @@ export const UserCard = ({ user, index = 0 }: { user: User; index?: number }) =>
         <div
             style={{ animationDelay: `${index * 60}ms` }}
             className={cn(
-                'animate-fade-up flex items-start gap-4 rounded-2xl bg-darkness p-4',
+                'animate-fade-in flex items-start gap-4 rounded-xl bg-darkness p-4',
                 'transition-colors hover:bg-dark-primary',
             )}
         >

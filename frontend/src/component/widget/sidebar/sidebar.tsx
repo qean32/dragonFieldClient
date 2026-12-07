@@ -107,7 +107,7 @@ export const Sidebar = ({ className }: Props) => {
                     icon={<LogoIcon />}
                     label="Настройки"
                 />
-                <Link to={"/profile/26"}><ProfileAvatar name='' size='xs' /></Link>
+                <Link to={"/profile/26"}><ProfileAvatar size='xs' /></Link>
             </div>
         </aside>
     );

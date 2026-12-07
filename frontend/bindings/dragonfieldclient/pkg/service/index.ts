@@ -20,7 +20,6 @@ export type {
     AuthResult,
     CardListResult,
     CategoryListResult,
-    SubCategoryListResult,
     TagListResult,
     UpdateCardInput,
     UserListResult

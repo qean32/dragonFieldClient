@@ -8,10 +8,11 @@ type AttrType = {
     param: {
         search: string
     } & paginationAttrType
+    arrayKey?: string
 }
 
 export const useDynamicPagination = <T,>({
-    fn, param
+    fn, param, arrayKey = "data"
 }: AttrType) => {
     const { boolean: _next, swap: next } = useBoolean()
     const [skip, setSkip] = React.useState<number>(param.skip)
@@ -30,17 +31,16 @@ export const useDynamicPagination = <T,>({
     React.useEffect(() => {
 
         (async () => {
-            const res = await handleRequest<typeof param, { data: T[]; limit: number }>({
+            const res = await handleRequest<typeof param, { data: T[]; total: number }>({
                 data: { ...param, skip },
                 // @ts-ignore
                 fetch: fn,
             });
-            if (res && res.data) {
-                const { data, limit } = res;
-                setResult((prev) => [...prev, ...data]);
+            if (res && res[arrayKey]) {
+                setResult((prev) => [...prev, ...res[arrayKey]]);
                 setSkip((prev) => {
                     const nextSkip = prev + param.take;
-                    if (limit <= nextSkip) onEnd();
+                    if (res.total <= nextSkip) onEnd();
                     return nextSkip;
                 });
                 offLoading()

@@ -101,32 +101,6 @@ func (s *CategoryService) CreateSubCategory(categoryId int32, name string) (mode
 	return subCategoryToModel(res), nil
 }
 
-func (s *CategoryService) GetSubCategories(categoryId *int32) (SubCategoryListResult, error) {
-	token, err := s.accessToken()
-	if err != nil {
-		return SubCategoryListResult{SubCategory: []model.SubCategory{}}, err
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
-	defer cancel()
-
-	res, err := s.client.GetSubCategories(ctx, token, &category.GetSubCategoriesRequest{
-		CategoryId: categoryId,
-	})
-	if err != nil {
-		return SubCategoryListResult{
-			SubCategory: []model.SubCategory{},
-		}, toErrDTO(err)
-	}
-	out := SubCategoryListResult{
-		SubCategory: []model.SubCategory{},
-	}
-	for _, c := range res.GetSubCategories() {
-		out.SubCategory = append(out.SubCategory, subCategoryToModel(c))
-	}
-	return out, nil
-}
-
 func (s *CategoryService) DeleteSubCategory(id int32) error {
 	token, err := s.accessToken()
 	if err != nil {

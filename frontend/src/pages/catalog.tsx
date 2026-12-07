@@ -33,6 +33,7 @@ export const Catalog = () => {
                             skip: 0,
                             take: 10
                         }}
+                        arrayKey='cards'
                         ErrorNotification={() => <ErrorNotification
                             title="Каталог"
                             message="Не удалось загрузить каталог"

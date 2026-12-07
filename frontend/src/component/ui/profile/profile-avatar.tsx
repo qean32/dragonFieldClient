@@ -5,7 +5,6 @@ type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 interface Props {
     src?: string;
-    name: string;
     size?: AvatarSize;
     className?: string;
 }
@@ -32,7 +31,7 @@ export const ProfileAvatar = ({
 }: Props) => {
     const { user } = useUser()
     // @ts-ignore
-    const initial = user?.Name?.trim().charAt(0).toUpperCase() || '?';
+    const initial = user?.name?.trim().charAt(0).toUpperCase() || '?';
 
     return (
         <div
