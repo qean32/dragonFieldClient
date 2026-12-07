@@ -1,4 +1,4 @@
-import { UserProvider } from "@/store";
+import { CategoriesProvider, UserProvider } from "@/store";
 import { ModalProvider } from "@/store/modal";
 import React from "react"
 import { Toaster } from 'react-hot-toast';
@@ -7,12 +7,14 @@ export const Root: React.FC<{ children: React.ReactNode }> = ({ children }: { ch
     return (
         <>
             {/* <React.StrictMode> */}
-                <ModalProvider>
-                    <UserProvider>
+            <ModalProvider>
+                <UserProvider>
+                    <CategoriesProvider>
                         {children}
-                    </UserProvider>
-                    <Toaster />
-                </ModalProvider>
+                    </CategoriesProvider>
+                </UserProvider>
+                <Toaster />
+            </ModalProvider>
             {/* </React.StrictMode> */}
         </>
     )

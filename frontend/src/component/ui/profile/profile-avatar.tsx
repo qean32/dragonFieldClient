@@ -1,5 +1,6 @@
 import { cn } from '@/lib/func';
 import { useUser } from '@/lib/hook';
+import { Link } from 'react-router-dom';
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -30,16 +31,18 @@ export const ProfileAvatar = ({
     className,
 }: Props) => {
     const { user } = useUser()
-    // @ts-ignore
+    console.log(user)
     const initial = user?.name?.trim().charAt(0).toUpperCase() || '?';
 
     return (
-        <div
+        <Link
             className={cn(
                 'relative flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-border-hover',
                 CONTAINER_SIZE[size],
                 className,
             )}
+            // @ts-ignore
+            to={user ? `/profile/${user.user_id}` : "/auth"}
         >
             <span
                 className={cn(
@@ -49,6 +52,6 @@ export const ProfileAvatar = ({
             >
                 {user ? initial : "?"}
             </span>
-        </div>
+        </Link>
     );
 };

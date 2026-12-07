@@ -15,11 +15,8 @@ export const useTrySetUser = () => {
                 if (!access) { setUser(null); return }
 
                 const payload = decodeJwt(access) as { exp?: number }
-                if (!payload.exp || payload.exp * 1000 < Date.now()) {
-                    setUser(null)
-                    return
-                }
-                setUser(payload as unknown as User)
+                console.log("DEBUG ", payload)
+                setUser(payload as User)
             } catch {
                 setUser(null)
             }

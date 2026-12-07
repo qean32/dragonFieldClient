@@ -13,7 +13,7 @@ interface Props {
     value?: string;
     name: string;
     defaultValue?: string;
-    onChange?: (value: string) => void;
+    onChange?: (value: number) => void;
 }
 
 export const Select = ({
@@ -41,7 +41,7 @@ export const Select = ({
 
     const selectedLabel = options.find((o) => o.value === value)?.label ?? value;
 
-    const handleSelect = (val: string) => {
+    const handleSelect = (val: number) => {
         if (valueProp === undefined) setInnerValue(val);
         onChange?.(val);
         closeMenu();

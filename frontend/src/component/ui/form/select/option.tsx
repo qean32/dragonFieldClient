@@ -9,7 +9,7 @@ interface Props {
 }
 
 export interface optionInterface {
-    value: string;
+    value: number;
     label: string;
 }
 

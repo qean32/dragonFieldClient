@@ -1,18 +1,21 @@
 import { HiddenButton } from '@/component/ui';
 import { Title } from '@/component/ui/title';
-import { cn } from '@/lib/func';
+import { cn, handleRequest } from '@/lib/func';
 import type { User } from '@/model';
 import { ProfileStats } from './profile-stats';
+import { ViewAuthor } from '@/component/core/protected';
+import { authService } from '@/service';
+import { useUser } from '@/lib/hook';
 
 interface Props {
     user: User;
-    isOwner?: boolean;
     className?: string;
     stats?: { works: number };
 }
 
-export const ProfileHeader = ({ user, isOwner = false, className, stats }: Props) => {
+export const ProfileHeader = ({ user, className, stats }: Props) => {
     const initial = user.name.trim().charAt(0).toUpperCase() || '?';
+    const { clear } = useUser()
 
     return (
         <section
@@ -47,11 +50,22 @@ export const ProfileHeader = ({ user, isOwner = false, className, stats }: Props
                         )}
                     </div>
 
-                    {isOwner && (
-                        <HiddenButton className="shrink-0">
-                            Редактировать профиль
-                        </HiddenButton>
-                    )}
+                    <ViewAuthor payload_id={user.id}>
+                        <div className='gap-3 flex'>
+                            <HiddenButton>
+                                Редактировать профиль
+                            </HiddenButton>
+                            <HiddenButton onClick={() => handleRequest<null, void>({
+                                data: null,
+                                fetch: authService.logout,
+                                callback: () => {
+                                    clear()
+                                }
+                            })}>
+                                Выход
+                            </HiddenButton>
+                        </div>
+                    </ViewAuthor>
                 </div>
 
                 {user.bio && (

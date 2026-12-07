@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/func';
 import { Portal } from '@/component/core';
-import { Option, type optionInterface } from './option';
+import { Option } from './option';
 import { useSelect, useLocalFilter } from '@/lib/hook';
 import { ControlledSearch } from './controlled-search';
 import { useFormContext } from 'react-hook-form';
@@ -10,12 +10,12 @@ import { HiddenButton } from '../hidden-button';
 interface Props {
     icon: React.ReactNode;
     title: string;
-    options: optionInterface[];
+    options: { value: number; label: string }[];
     className?: string;
-    value?: string[];
+    value?: number[];
     name: string;
-    defaultValue?: string[];
-    onChange?: (values: string[]) => void;
+    defaultValue?: number[];
+    onChange?: (values: number[]) => void;
 }
 
 export const MultipleSelect = ({
@@ -30,7 +30,7 @@ export const MultipleSelect = ({
 }: Props) => {
     const { setValue } = useFormContext();
 
-    const [innerValue, setInnerValue] = React.useState<string[]>(defaultValue ?? []);
+    const [innerValue, setInnerValue] = React.useState<number[]>(defaultValue ?? []);
     const values = valueProp ?? innerValue;
 
     React.useEffect(() => {
@@ -47,20 +47,29 @@ export const MultipleSelect = ({
         if (values.length === 0) return '';
         if (values.length <= 2) {
             return values
-                .map((v) => options.find((o) => o.value === v)?.label ?? v)
+                .map((v) => options.find((o) => o.value === v)?.label ?? String(v))
                 .join(', ');
         }
         return `Выбрано: ${values.length}`;
     }, [values, options]);
 
-    const { filtered: filteredOptions, isEmpty } = useLocalFilter({ options, query });
+    // useLocalFilter ожидает строки — приводим опции к строковому виду для фильтра
+    const stringOptions = React.useMemo(
+        () => options.map((o) => ({ value: String(o.value), label: o.label })),
+        [options],
+    );
 
-    const commit = (next: string[]) => {
+    const { filtered: filteredOptions, isEmpty } = useLocalFilter({
+        options: stringOptions,
+        query,
+    });
+
+    const commit = (next: number[]) => {
         if (valueProp === undefined) setInnerValue(next);
         onChange?.(next);
     };
 
-    const handleSelect = (val: string) => {
+    const handleSelect = (val: number) => {
         const next = values.includes(val)
             ? values.filter((v) => v !== val)
             : [...values, val];
@@ -140,15 +149,18 @@ export const MultipleSelect = ({
 
                         <div className="flex max-h-[40vh] flex-row flex-wrap gap-2">
                             {!isEmpty ? (
-                                filteredOptions.map((opt) => (
-                                    <Option
-                                        key={opt.value}
-                                        multiple
-                                        label={opt.label}
-                                        isActive={values.includes(opt.value)}
-                                        onClick={() => handleSelect(opt.value)}
-                                    />
-                                ))
+                                filteredOptions.map((opt) => {
+                                    const numVal = Number(opt.value);
+                                    return (
+                                        <Option
+                                            key={opt.value}
+                                            multiple
+                                            label={opt.label}
+                                            isActive={values.includes(numVal)}
+                                            onClick={() => handleSelect(numVal)}
+                                        />
+                                    );
+                                })
                             ) : (
                                 <span className="px-3 py-2 text-sm text-dragon-text-secondary">
                                     Ничего не найдено

@@ -1,10 +1,9 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { cn, handleRequest } from '@/lib/func';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { cn } from '@/lib/func';
 import { SidebarItem } from './sidebar-item';
 import { ArrowIcon, BookIcon, CommunityIcon, ForgeIcon, HomeIcon, LogoIcon } from '@/assets/icon';
-import { useBack, useTrySetUser, useUser } from '@/lib/hook';
+import { useBack } from '@/lib/hook';
 import { ProfileAvatar } from '@/component/ui/profile/profile-avatar';
-import { authService } from '@/service';
 
 interface Props {
     className?: string;
@@ -13,9 +12,7 @@ interface Props {
 export const Sidebar = ({ className }: Props) => {
     const navigate = useNavigate();
     const { pathname } = useLocation();
-    const { clear } = useUser()
     const goBack = useBack()
-    useTrySetUser()
 
     const isActive = (path: string) =>
         path === '/' ? pathname === '/' : pathname.startsWith(path);
@@ -36,17 +33,6 @@ export const Sidebar = ({ className }: Props) => {
                     icon={<ArrowIcon className='rotate-90' />}
                     label="Назад"
                     onClick={() => goBack()}
-                />
-                <SidebarItem
-                    icon={<ArrowIcon className='rotate-90' />}
-                    label="Выход"
-                    onClick={() => handleRequest<null, void>({
-                        data: null,
-                        fetch: authService.logout,
-                        callback: () => {
-                            clear()
-                        }
-                    })}
                 />
                 <SidebarItem
                     icon={<HomeIcon />}
@@ -107,7 +93,7 @@ export const Sidebar = ({ className }: Props) => {
                     icon={<LogoIcon />}
                     label="Настройки"
                 />
-                <Link to={"/profile/26"}><ProfileAvatar size='xs' /></Link>
+                <ProfileAvatar size='xs' />
             </div>
         </aside>
     );

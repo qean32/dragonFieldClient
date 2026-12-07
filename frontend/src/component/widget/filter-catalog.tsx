@@ -1,10 +1,11 @@
 import { cn } from '@/lib/func';
 import { LogoIcon, ThreePointIcon } from '@/assets/icon';
 import { HiddenButton, MultipleSelect, Search, Select } from '@/component/ui';
-import { useMyForm } from '@/lib/hook';
-import { filterFormSchema, filterSchema } from '@/model'; // замени на свою filterSchema
+import { useMyForm, useCategory, useTrySetCategory } from '@/lib/hook';
+import { filterFormSchema, filterSchema } from '@/model';
 import { FormProvider } from 'react-hook-form';
 import { Title } from '../ui/title';
+import { SubCategorySelect } from './form';
 
 interface Props {
     className?: string;
@@ -16,6 +17,9 @@ export const FilterCatalog = ({ className }: Props) => {
         (data: filterFormSchema) => { },
         () => { },
     );
+    useTrySetCategory()
+    const { categories } = useCategory()
+    console.log(categories?.category)
 
     return (
         <FormProvider {...form}>
@@ -42,16 +46,16 @@ export const FilterCatalog = ({ className }: Props) => {
                     <div className="grid grid-cols-2 gap-3">
                         <Select
                             icon={<LogoIcon />}
-                            title="Статус"
-                            options={[]}
-                            name="status"
+                            title="Категория"
+                            options={categories?.category?.length ? categories?.category?.map(item => {
+                                return {
+                                    value: item.id,
+                                    label: item.name
+                                }
+                            }) : []}
+                            name="categoryId"
                         />
-                        <Select
-                            icon={<LogoIcon />}
-                            title="Тип"
-                            options={[]}
-                            name="type"
-                        />
+                        <SubCategorySelect />
                     </div>
 
                     <Select

@@ -27,7 +27,6 @@ export const Profile = () => {
             {user &&
                 <ProfileHeader
                     user={user}
-                    isOwner
                     stats={{ works: 2 }}
                 />
             }
