@@ -2,21 +2,28 @@ package model
 
 import "time"
 
+const (
+	RoleUser  = "user"
+	RoleAdmin = "admin"
+)
+
 type IdType struct {
 	Id int `json:"id" gorm:"primaryKey;autoIncrement"`
 }
 
 type Category struct {
 	IdType
-	Name string `json:"name" gorm:"not null;size:255"`
+	Name string `json:"name" gorm:"not null;size:255;uniqueIndex"`
+
+	SubCategories []SubCategory `json:"subCategories,omitempty" gorm:"foreignKey:CategoryId"`
 }
 
 type SubCategory struct {
 	IdType
-	Name string `json:"name" gorm:"not null;size:255"`
+	Name string `json:"name" gorm:"not null;size:255;uniqueIndex:idx_subcategory_category_name,priority:2"`
 
-	CategoryId int       `json:"categoryId"    gorm:"index;not null"`
-	Category   *Category `json:"category,omitempty"    gorm:"foreignKey:CategoryId"`
+	CategoryId int       `json:"categoryId" gorm:"index;not null;uniqueIndex:idx_subcategory_category_name,priority:1"`
+	Category   *Category `json:"category,omitempty" gorm:"foreignKey:CategoryId"`
 }
 
 type Card struct {
@@ -26,7 +33,7 @@ type Card struct {
 	SubCategoryId int `json:"subCategoryId" gorm:"index;not null"`
 	AuthorId      int `json:"authorId"      gorm:"index;not null"`
 
-	Attributes map[string]any `gorm:"serializer:json;type:jsonb"`
+	Attributes map[string]any `json:"attributes" gorm:"serializer:json;type:jsonb"`
 
 	Category    *Category    `json:"category,omitempty"    gorm:"foreignKey:CategoryId"`
 	SubCategory *SubCategory `json:"subCategory,omitempty" gorm:"foreignKey:SubCategoryId"`
@@ -39,7 +46,7 @@ type Card struct {
 	Label   string   `json:"label" gorm:"size:255"`
 	Gallery []string `json:"gallery" gorm:"serializer:json;type:jsonb"`
 
-	Tags    []Tag  `json:"tags" gorm:"serializer:json;type:jsonb;constraint:OnDelete:CASCADE;"`
+	Tags    []Tag  `json:"tags" gorm:"many2many:card_tags;constraint:OnDelete:CASCADE;"`
 	Related []Card `json:"related,omitempty" gorm:"many2many:card_related;constraint:OnDelete:CASCADE;"`
 
 	CreatedAt time.Time `json:"createdAt"`
@@ -58,8 +65,5 @@ type User struct {
 	Bio   string `json:"bio"   gorm:"type:text"`
 	Role  string `json:"role"  gorm:"not null;size:32;default:user;index"`
 
-	ResetToken *string `json:"-"         gorm:"not null;uniqueIndex;size:64"`
-
-	PasswordHash  string `json:"-" gorm:"not null;size:255"`
-	RefreshTokens []any  `json:"-" gorm:"foreignKey:UserId"`
+	ResetToken *string `json:"-" gorm:"uniqueIndex;size:64"`
 }

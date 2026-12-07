@@ -23,3 +23,9 @@ func toErrDTO(err error) *errDTO {
 	}
 	return &errDTO{Code: codes.Unknown.String(), Message: err.Error()}
 }
+
+type invalidFileError struct{ msg string }
+
+func (e invalidFileError) Error() string { return "invalid file: " + e.msg }
+
+func errInvalidFile(msg string) error { return invalidFileError{msg: msg} }

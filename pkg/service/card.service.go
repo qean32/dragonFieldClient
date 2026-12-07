@@ -23,8 +23,6 @@ func NewCardService(conn *grpc.ClientConn, tokens *TokenService) *CardService {
 	return &CardService{client: client.NewCardClient(conn), tokens: tokens}
 }
 
-// accessToken — единая точка получения access-токена для RPC.
-// Возвращает ошибку, уже приведённую к DTO, чтобы не дублировать toErrDTO в каждом методе.
 func (s *CardService) accessToken() (string, error) {
 	token, err := s.tokens.LoadAccess()
 	if err != nil {
@@ -33,13 +31,7 @@ func (s *CardService) accessToken() (string, error) {
 	return token, nil
 }
 
-func (s *CardService) CreateCard(
-	categoryId int32, subCategoryId int32,
-	name, subtitle, description, label string,
-	gallery []string,
-	tagIds, relatedIds []int32,
-	attributes map[string]any,
-) (model.Card, error) {
+func (s *CardService) CreateCard(in CreateCardInput) (model.Card, error) {
 	token, err := s.accessToken()
 	if err != nil {
 		return model.Card{}, err
@@ -48,19 +40,31 @@ func (s *CardService) CreateCard(
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	var attrs *structpb.Struct
-	if attributes != nil {
-		attrs, err = structpb.NewStruct(attributes)
-		if err != nil {
-			return model.Card{}, toErrDTO(err)
-		}
+	attrs, err := structFromMap(in.Attributes)
+	if err != nil {
+		return model.Card{}, toErrDTO(err)
+	}
+
+	label, err := fileFromUpload(in.Label)
+	if err != nil {
+		return model.Card{}, toErrDTO(err)
+	}
+	gallery, err := filesFromUploads(in.Gallery)
+	if err != nil {
+		return model.Card{}, toErrDTO(err)
 	}
 
 	res, err := s.client.CreateCard(ctx, token, &card.CreateCardRequest{
-		CategoryId: categoryId, SubCategoryId: subCategoryId,
-		Name: name, Subtitle: subtitle, Description: description, Label: label,
-		Gallery: gallery, TagIds: tagIds, RelatedIds: relatedIds,
-		Attributes: attrs,
+		CategoryId:    in.CategoryId,
+		SubCategoryId: in.SubCategoryId,
+		Name:          in.Name,
+		Subtitle:      in.Subtitle,
+		Description:   in.Description,
+		Label:         label,
+		Gallery:       gallery,
+		TagIds:        in.TagIds,
+		RelatedIds:    in.RelatedIds,
+		Attributes:    attrs,
 	})
 	if err != nil {
 		return model.Card{}, toErrDTO(err)
@@ -99,12 +103,15 @@ func (s *CardService) GetCards(skip, take int32, categoryId, subCategoryId, auth
 	defer cancel()
 
 	res, err := s.client.GetCards(ctx, token, &card.GetCardsRequest{
-		Skip: skip, Take: take,
-		CategoryId: categoryId, SubCategoryId: subCategoryId, AuthorId: authorId,
-		Search: search, TagIds: tagIds,
+		Skip:          skip,
+		Take:          take,
+		CategoryId:    categoryId,
+		SubCategoryId: subCategoryId,
+		AuthorId:      authorId,
+		Search:        search,
+		TagIds:        tagIds,
 	})
 	if err != nil {
-		// res может быть nil при ошибке — защищаемся от паники на GetCards/GetTotal
 		out := CardListResult{Cards: make([]model.Card, 0)}
 		if res != nil {
 			out.Total = res.GetTotal()
@@ -113,16 +120,16 @@ func (s *CardService) GetCards(skip, take int32, categoryId, subCategoryId, auth
 	}
 
 	out := CardListResult{
-		Cards: make([]model.Card, 0, len(res.GetCards())),
+		Cards: make([]model.Card, 0, len(res.GetData())),
 		Total: res.GetTotal(),
 	}
-	for _, c := range res.GetCards() {
+	for _, c := range res.GetData() {
 		out.Cards = append(out.Cards, cardToModel(c))
 	}
 	return out, nil
 }
 
-func (s *CardService) UpdateCard(req UpdateCardInput) (model.Card, error) {
+func (s *CardService) UpdateCard(in UpdateCardInput) (model.Card, error) {
 	token, err := s.accessToken()
 	if err != nil {
 		return model.Card{}, err
@@ -132,17 +139,36 @@ func (s *CardService) UpdateCard(req UpdateCardInput) (model.Card, error) {
 	defer cancel()
 
 	pb := &card.UpdateCardRequest{
-		Id:         req.Id,
-		CategoryId: req.CategoryId, SubCategoryId: req.SubCategoryId,
-		Name: req.Name, Subtitle: req.Subtitle, Description: req.Description, Label: req.Label,
-		Gallery: req.Gallery, TagIds: req.TagIds, RelatedIds: req.RelatedIds,
+		Id:            in.Id,
+		CategoryId:    in.CategoryId,
+		SubCategoryId: in.SubCategoryId,
+		Name:          in.Name,
+		Subtitle:      in.Subtitle,
+		Description:   in.Description,
+		TagIds:        in.TagIds,
+		RelatedIds:    in.RelatedIds,
 	}
-	if req.Attributes != nil {
-		attrs, err := structpb.NewStruct(req.Attributes)
+
+	if in.Attributes != nil {
+		attrs, err := structFromMap(in.Attributes)
 		if err != nil {
 			return model.Card{}, toErrDTO(err)
 		}
 		pb.Attributes = attrs
+	}
+	if in.Label != nil {
+		label, err := fileFromUpload(in.Label)
+		if err != nil {
+			return model.Card{}, toErrDTO(err)
+		}
+		pb.Label = label
+	}
+	if in.Gallery != nil {
+		gallery, err := filesFromUploads(in.Gallery)
+		if err != nil {
+			return model.Card{}, toErrDTO(err)
+		}
+		pb.Gallery = gallery
 	}
 
 	res, err := s.client.UpdateCard(ctx, token, pb)
@@ -163,17 +189,74 @@ func (s *CardService) DeleteCard(id int32) error {
 	return toErrDTO(s.client.DeleteCard(ctx, token, id))
 }
 
+type FileUploadInput struct {
+	Filename string `json:"filename"`
+	MimeType string `json:"mimeType"`
+	Content  []byte `json:"content"`
+}
+
+type CreateCardInput struct {
+	CategoryId    int32             `json:"categoryId"`
+	SubCategoryId int32             `json:"subCategoryId"`
+	Name          string            `json:"name"`
+	Subtitle      string            `json:"subtitle"`
+	Description   string            `json:"description"`
+	Label         *FileUploadInput  `json:"label"`
+	Gallery       []FileUploadInput `json:"gallery"`
+	TagIds        []int32           `json:"tagIds"`
+	RelatedIds    []int32           `json:"relatedIds"`
+	Attributes    map[string]any    `json:"attributes"`
+}
+
 type UpdateCardInput struct {
-	Id            int32          `json:"id"`
-	CategoryId    *int32         `json:"categoryId"`
-	SubCategoryId *int32         `json:"subCategoryId"`
-	AuthorId      *int32         `json:"authorId"`
-	Name          *string        `json:"name"`
-	Subtitle      *string        `json:"subtitle"`
-	Description   *string        `json:"description"`
-	Label         *string        `json:"label"`
-	Gallery       []string       `json:"gallery"`
-	TagIds        []int32        `json:"tagIds"`
-	RelatedIds    []int32        `json:"relatedIds"`
-	Attributes    map[string]any `json:"attributes"`
+	Id            int32             `json:"id"`
+	CategoryId    *int32            `json:"categoryId"`
+	SubCategoryId *int32            `json:"subCategoryId"`
+	Name          *string           `json:"name"`
+	Subtitle      *string           `json:"subtitle"`
+	Description   *string           `json:"description"`
+	Label         *FileUploadInput  `json:"label"`
+	Gallery       []FileUploadInput `json:"gallery"`
+	TagIds        []int32           `json:"tagIds"`
+	RelatedIds    []int32           `json:"relatedIds"`
+	Attributes    map[string]any    `json:"attributes"`
+}
+
+func structFromMap(m map[string]any) (*structpb.Struct, error) {
+	if m == nil {
+		return nil, nil
+	}
+	return structpb.NewStruct(m)
+}
+
+func fileFromUpload(f *FileUploadInput) (*card.FileUpload, error) {
+	if f == nil {
+		return nil, nil
+	}
+	if f.Filename == "" {
+		return nil, errInvalidFile("filename required")
+	}
+	if len(f.Content) == 0 {
+		return nil, errInvalidFile("content required")
+	}
+	return &card.FileUpload{
+		Filename: f.Filename,
+		MimeType: f.MimeType,
+		Content:  f.Content,
+	}, nil
+}
+
+func filesFromUploads(files []FileUploadInput) ([]*card.FileUpload, error) {
+	if len(files) == 0 {
+		return nil, nil
+	}
+	out := make([]*card.FileUpload, 0, len(files))
+	for i := range files {
+		f, err := fileFromUpload(&files[i])
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, f)
+	}
+	return out, nil
 }

@@ -2,9 +2,10 @@ package client
 
 import (
 	"context"
-	"dragonfieldclient/gen/api/tag"
 
 	"google.golang.org/grpc"
+
+	tag "dragonfieldclient/gen/api/tag"
 )
 
 type TagClient struct {
@@ -16,14 +17,23 @@ func NewTagClient(conn *grpc.ClientConn) *TagClient {
 }
 
 func (c *TagClient) CreateTag(ctx context.Context, token, name string) (*tag.Tag, error) {
+	if name == "" {
+		return nil, errRequired("name")
+	}
 	return c.cc.CreateTag(WithAuth(ctx, token), &tag.CreateTagRequest{Name: name})
 }
 
 func (c *TagClient) GetTags(ctx context.Context, token string, req *tag.GetTagsRequest) (*tag.GetTagsResponse, error) {
+	if req == nil {
+		req = &tag.GetTagsRequest{}
+	}
 	return c.cc.GetTags(WithAuth(ctx, token), req)
 }
 
 func (c *TagClient) DeleteTag(ctx context.Context, token string, id int32) error {
+	if id == 0 {
+		return errRequired("id")
+	}
 	_, err := c.cc.DeleteTag(WithAuth(ctx, token), &tag.DeleteTagRequest{Id: id})
 	return err
 }

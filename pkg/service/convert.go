@@ -1,8 +1,6 @@
 package service
 
 import (
-	"time"
-
 	card "dragonfieldclient/gen/api/card"
 	category "dragonfieldclient/gen/api/category"
 	tag "dragonfieldclient/gen/api/tag"
@@ -25,45 +23,70 @@ func cardToModel(c *card.Card) model.Card {
 		Label:         c.GetLabel(),
 		Gallery:       c.GetGallery(),
 	}
-	if c.GetAttributes() != nil {
-		out.Attributes = c.GetAttributes().AsMap()
+	if attrs := c.GetAttributes(); attrs != nil {
+		out.Attributes = attrs.AsMap()
 	}
-	if c.GetCreatedAt() != nil {
-		out.CreatedAt = c.GetCreatedAt().AsTime()
+	if ts := c.GetCreatedAt(); ts != nil {
+		out.CreatedAt = ts.AsTime()
 	}
-	if c.GetUpdatedAt() != nil {
-		out.UpdatedAt = c.GetUpdatedAt().AsTime()
+	if ts := c.GetUpdatedAt(); ts != nil {
+		out.UpdatedAt = ts.AsTime()
 	}
-	if c.GetCategory() != nil {
-		cat := categoryToModel(c.GetCategory())
-		out.Category = &cat
+	if cat := c.GetCategory(); cat != nil {
+		m := categoryToModel(cat)
+		out.Category = &m
 	}
-	if c.GetSubCategory() != nil {
-		sub := subCategoryToModel(c.GetSubCategory())
-		out.SubCategory = &sub
+	if sub := c.GetSubCategory(); sub != nil {
+		m := subCategoryToModel(sub)
+		out.SubCategory = &m
 	}
-	if c.GetAuthor() != nil {
-		u := userToModel(c.GetAuthor())
-		out.Author = &u
+	if author := c.GetAuthor(); author != nil {
+		m := userToModel(author)
+		out.Author = &m
 	}
-	for _, t := range c.GetTags() {
-		out.Tags = append(out.Tags, tagToModel(t))
+	if tags := c.GetTags(); len(tags) > 0 {
+		out.Tags = make([]model.Tag, 0, len(tags))
+		for _, t := range tags {
+			out.Tags = append(out.Tags, tagToModel(t))
+		}
 	}
-	for _, r := range c.GetRelated() {
-		out.Related = append(out.Related, cardToModel(r))
+	if related := c.GetRelated(); len(related) > 0 {
+		out.Related = make([]model.Card, 0, len(related))
+		for _, r := range related {
+			out.Related = append(out.Related, cardToModel(r))
+		}
 	}
 	return out
 }
 
 func tagToModel(t *tag.Tag) model.Tag {
+	if t == nil {
+		return model.Tag{}
+	}
 	return model.Tag{IdType: model.IdType{Id: int(t.GetId())}, Name: t.GetName()}
 }
 
 func categoryToModel(c *category.Category) model.Category {
-	return model.Category{IdType: model.IdType{Id: int(c.GetId())}, Name: c.GetName()}
+	if c == nil {
+		return model.Category{}
+	}
+	out := model.Category{
+		IdType: model.IdType{Id: int(c.GetId())},
+		Name:   c.GetName(),
+	}
+	if subs := c.GetSubCategories(); len(subs) > 0 {
+		out.SubCategories = make([]model.SubCategory, 0, len(subs))
+		for _, s := range subs {
+			out.SubCategories = append(out.SubCategories, subCategoryToModel(s))
+		}
+	}
+	return out
 }
 
 func subCategoryToModel(s *category.SubCategory) model.SubCategory {
+	if s == nil {
+		return model.SubCategory{}
+	}
 	return model.SubCategory{
 		IdType:     model.IdType{Id: int(s.GetId())},
 		Name:       s.GetName(),
@@ -72,22 +95,25 @@ func subCategoryToModel(s *category.SubCategory) model.SubCategory {
 }
 
 func userToModel(u *user.User) model.User {
+	if u == nil {
+		return model.User{}
+	}
 	return model.User{
 		IdType: model.IdType{Id: int(u.GetId())},
 		Name:   u.GetName(),
 		Email:  u.GetEmail(),
 		Bio:    u.GetBio(),
+		Role:   u.GetRole(),
 	}
 }
 
 func publicUserToModel(u *user.PublicUser) model.User {
+	if u == nil {
+		return model.User{}
+	}
 	return model.User{
 		IdType: model.IdType{Id: int(u.GetId())},
 		Name:   u.GetName(),
 		Bio:    u.GetBio(),
 	}
 }
-
-// На всякий случай — чтобы компилятор не ругался, если time не используется
-// в других файлах пакета.
-var _ = time.Time{}

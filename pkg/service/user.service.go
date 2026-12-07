@@ -32,7 +32,7 @@ func (s *UserService) accessToken() (string, error) {
 	return token, nil
 }
 
-func (s *UserService) UpdateUser(name, email, bio *string) (model.User, error) {
+func (s *UserService) UpdateUser(name, bio *string) (model.User, error) {
 	token, err := s.accessToken()
 	if err != nil {
 		return model.User{}, err
@@ -42,12 +42,13 @@ func (s *UserService) UpdateUser(name, email, bio *string) (model.User, error) {
 	defer cancel()
 
 	res, err := s.client.UpdateUser(ctx, token, &user.UpdateUserRequest{
-		Name: name, Email: email, Bio: bio,
+		Name: name,
+		Bio:  bio,
 	})
 	if err != nil {
 		return model.User{}, toErrDTO(err)
 	}
-	return userToModel(res), nil
+	return publicUserToModel(res), nil
 }
 
 func (s *UserService) GetUser(id int32) (model.User, error) {
@@ -66,7 +67,7 @@ func (s *UserService) GetUser(id int32) (model.User, error) {
 	return publicUserToModel(res), nil
 }
 
-func (s *UserService) GetUsers(skip, take int32) (UserListResult, error) {
+func (s *UserService) GetUsers(skip, take int32, search *string) (UserListResult, error) {
 	token, err := s.accessToken()
 	if err != nil {
 		return UserListResult{Users: make([]model.User, 0)}, err
@@ -75,15 +76,19 @@ func (s *UserService) GetUsers(skip, take int32) (UserListResult, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	res, err := s.client.GetUsers(ctx, token, &user.GetUsersRequest{Skip: skip, Take: take})
-	if err != nil {
-		return UserListResult{
-			Users: make([]model.User, 0),
-			Total: 0,
-		}, toErrDTO(err)
+	req := &user.GetUsersRequest{Skip: skip, Take: take}
+	if search != nil && *search != "" {
+		req.Search = search
 	}
-	out := make([]model.User, 0, len(res.GetUsers()))
-	for _, u := range res.GetUsers() {
+
+	res, err := s.client.GetUsers(ctx, token, req)
+	if err != nil {
+		return UserListResult{Users: make([]model.User, 0)}, toErrDTO(err)
+	}
+
+	data := res.GetData()
+	out := make([]model.User, 0, len(data))
+	for _, u := range data {
 		out = append(out, publicUserToModel(u))
 	}
 	return UserListResult{Users: out, Total: res.GetTotal()}, nil

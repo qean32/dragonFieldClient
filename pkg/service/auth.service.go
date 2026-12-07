@@ -2,10 +2,12 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"google.golang.org/grpc"
 
+	"dragonfieldclient/gen/api/auth"
 	"dragonfieldclient/pkg/client"
 	"dragonfieldclient/pkg/model"
 )
@@ -25,14 +27,6 @@ func NewAuthService(conn *grpc.ClientConn, tokens *TokenService) *AuthService {
 	return &AuthService{client: client.NewAuthClient(conn), tokens: tokens}
 }
 
-// saveTokens — единая точка сохранения пары токенов после успешной аутентификации.
-func (s *AuthService) saveTokens(access, refresh string) error {
-	if err := s.tokens.Save(access, refresh); err != nil {
-		return fmt.Errorf("save tokens: %w", err)
-	}
-	return nil
-}
-
 func (s *AuthService) Registration(name, email, password string) (AuthResult, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
@@ -41,14 +35,7 @@ func (s *AuthService) Registration(name, email, password string) (AuthResult, er
 	if err != nil {
 		return AuthResult{}, toErrDTO(err)
 	}
-	if err := s.saveTokens(res.GetAccessToken(), res.GetRefreshToken()); err != nil {
-		return AuthResult{}, toErrDTO(err)
-	}
-	return AuthResult{
-		AccessToken:  res.GetAccessToken(),
-		RefreshToken: res.GetRefreshToken(),
-		User:         userToModel(res.GetUser()),
-	}, nil
+	return s.persistResult(res)
 }
 
 func (s *AuthService) Auth(email, password string) (AuthResult, error) {
@@ -59,14 +46,7 @@ func (s *AuthService) Auth(email, password string) (AuthResult, error) {
 	if err != nil {
 		return AuthResult{}, toErrDTO(err)
 	}
-	if err := s.saveTokens(res.GetAccessToken(), res.GetRefreshToken()); err != nil {
-		return AuthResult{}, toErrDTO(err)
-	}
-	return AuthResult{
-		AccessToken:  res.GetAccessToken(),
-		RefreshToken: res.GetRefreshToken(),
-		User:         userToModel(res.GetUser()),
-	}, nil
+	return s.persistResult(res)
 }
 
 func (s *AuthService) Refresh() (AuthResult, error) {
@@ -84,14 +64,7 @@ func (s *AuthService) Refresh() (AuthResult, error) {
 		_ = s.tokens.Delete()
 		return AuthResult{}, toErrDTO(err)
 	}
-	if err := s.saveTokens(res.GetAccessToken(), res.GetRefreshToken()); err != nil {
-		return AuthResult{}, toErrDTO(err)
-	}
-	return AuthResult{
-		AccessToken:  res.GetAccessToken(),
-		RefreshToken: res.GetRefreshToken(),
-		User:         userToModel(res.GetUser()),
-	}, nil
+	return s.persistResult(res)
 }
 
 func (s *AuthService) Logout() error {
@@ -128,4 +101,25 @@ func (s *AuthService) ChangePassword(newPassword string) error {
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 	return toErrDTO(s.client.ChangePassword(ctx, access, newPassword))
+}
+
+func (s *AuthService) persistResult(res *auth.AuthResponse) (AuthResult, error) {
+	if res == nil {
+		return AuthResult{}, toErrDTO(errors.New("empty auth response"))
+	}
+	if err := s.saveTokens(res.GetAccessToken(), res.GetRefreshToken()); err != nil {
+		return AuthResult{}, toErrDTO(err)
+	}
+	return AuthResult{
+		AccessToken:  res.GetAccessToken(),
+		RefreshToken: res.GetRefreshToken(),
+		User:         userToModel(res.GetUser()),
+	}, nil
+}
+
+func (s *AuthService) saveTokens(access, refresh string) error {
+	if err := s.tokens.Save(access, refresh); err != nil {
+		return fmt.Errorf("save tokens: %w", err)
+	}
+	return nil
 }

@@ -57,20 +57,20 @@ func (s *TagService) GetTags(search *string) (TagListResult, error) {
 	defer cancel()
 
 	req := &tag.GetTagsRequest{}
-	if search != nil {
-		req.Search = search // ← если в GetTagsRequest есть поле Search; иначе уберите эту строку
+	if search != nil && *search != "" {
+		req.Search = search
 	}
 
 	res, err := s.client.GetTags(ctx, token, req)
 	if err != nil {
-		return TagListResult{
-			Tags: make([]model.Tag, 0),
-		}, toErrDTO(err)
+		return TagListResult{Tags: make([]model.Tag, 0)}, toErrDTO(err)
 	}
+
+	data := res.GetData()
 	out := TagListResult{
-		Tags: make([]model.Tag, 0, len(res.GetTags())),
+		Tags: make([]model.Tag, 0, len(data)),
 	}
-	for _, t := range res.GetTags() {
+	for _, t := range data {
 		out.Tags = append(out.Tags, tagToModel(t))
 	}
 	return out, nil

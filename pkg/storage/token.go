@@ -20,6 +20,10 @@ type KeyringStorage struct{}
 func NewPlatformStorage() *KeyringStorage { return &KeyringStorage{} }
 
 func (k *KeyringStorage) Save(accessToken, refreshToken string) error {
+	if accessToken == "" {
+		return errors.New("storage: empty access token")
+	}
+
 	if err := keyring.Set(keyringService, keyAccess, accessToken); err != nil {
 		return fmt.Errorf("save access token: %w", err)
 	}
@@ -37,19 +41,23 @@ func (k *KeyringStorage) Save(accessToken, refreshToken string) error {
 
 func (k *KeyringStorage) Load() (string, string, error) {
 	access, err := keyring.Get(keyringService, keyAccess)
-	if err != nil && !errors.Is(err, keyring.ErrNotFound) {
-		return "", "", fmt.Errorf("load access token: %w", err)
+	if err != nil {
+		if !errors.Is(err, keyring.ErrNotFound) {
+			return "", "", fmt.Errorf("load access token: %w", err)
+		}
+		access = ""
 	}
 
 	refresh, err := keyring.Get(keyringService, keyRefresh)
-	if err != nil && !errors.Is(err, keyring.ErrNotFound) {
-		return "", "", fmt.Errorf("load refresh token: %w", err)
+	if err != nil {
+		if !errors.Is(err, keyring.ErrNotFound) {
+			return "", "", fmt.Errorf("load refresh token: %w", err)
+		}
+		refresh = ""
 	}
 	return access, refresh, nil
 }
 
-// LoadAccess возвращает access-токен или пустую строку, если его нет.
-// Ошибка — только реальный сбой keyring.
 func (k *KeyringStorage) LoadAccess() (string, error) {
 	access, _, err := k.Load()
 	if err != nil {
@@ -58,8 +66,6 @@ func (k *KeyringStorage) LoadAccess() (string, error) {
 	return access, nil
 }
 
-// LoadRefresh возвращает refresh-токен или пустую строку, если его нет.
-// Не зависит от наличия access-токена.
 func (k *KeyringStorage) LoadRefresh() (string, error) {
 	_, refresh, err := k.Load()
 	if err != nil {
