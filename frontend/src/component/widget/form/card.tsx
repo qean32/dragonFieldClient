@@ -19,27 +19,69 @@ import type { Card } from "@/model";
 
 interface Props {
     defaultValues?: Partial<cardFormSchema>;
-    aspect?: number
+    aspect?: number;
     className?: string;
+    mode?: 'create' | 'update';
+    cardId?: number;
+    buttonText?: string;
+    successMessage?: string;
+    onSuccess?: (card: Card) => void;
 }
 
-export const CardForm = ({ className, aspect = 4 / 5 }: Props) => {
+export const CardForm = ({
+    className,
+    aspect = 4 / 5,
+    mode = 'create',
+    cardId,
+    buttonText,
+    successMessage,
+    onSuccess,
+}: Props) => {
     const navigate = useNavigate();
     const { form, submitHandler } = useMyForm<cardFormSchema>(
         cardSchema,
         async (data: cardFormSchema) => {
-            handleRequest<cardFormSchema, Card>({
-                callback: () => {
-                    toast_("Карточка создана");
-                    navigate("/");
-                },
-                data,
-                fetch: (d) => cardService.create(d),
-            });
+            if (mode === 'update') {
+                if (!cardId) {
+                    toast_("Ошибка: не указан ID карточки");
+                    return;
+                }
+                handleRequest<cardFormSchema, Card>({
+                    callback: (updatedCard) => {
+                        toast_(successMessage ?? "Карточка обновлена");
+                        onSuccess?.(updatedCard);
+                        navigate(`/card/${cardId}`);
+                    },
+                    data,
+                    fetch: (d) => cardService.update({
+                        id: cardId,
+                        categoryId: d.categoryId,
+                        subCategoryId: d.subCategoryId,
+                        name: d.name,
+                        subtitle: d.subtitle,
+                        description: d.description,
+                        label: undefined,
+                        gallery: [],
+                        tagIds: d.tagIds ?? [],
+                        relatedIds: d.relatedIds ?? [],
+                        attributes: d.attributes ?? undefined,
+                    }),
+                });
+            } else {
+                handleRequest<cardFormSchema, Card>({
+                    callback: () => {
+                        toast_(successMessage ?? "Карточка создана");
+                        onSuccess?.(undefined as unknown as Card);
+                        navigate("/");
+                    },
+                    data,
+                    fetch: (d) => cardService.create(d),
+                });
+            }
         },
         (errors) => {
             const first = Object.values(errors as Record<string, { message?: string }>)[0]?.message;
-            toast_(first ?? "Ошибка при создании карточки");
+            toast_(first ?? (mode === 'update' ? "Ошибка при обновлении карточки" : "Ошибка при создании карточки"));
         },
     );
 
@@ -81,7 +123,7 @@ export const CardForm = ({ className, aspect = 4 / 5 }: Props) => {
                     <TextArea name="description" title="" />
                 </section>
 
-                <Button type="submit" variant="secondary">Создать карточку</Button>
+                <Button type="submit" variant="secondary">{buttonText ?? (mode === 'update' ? 'Обновить карточку' : 'Создать карточку')}</Button>
             </form>
         </FormProvider>
     );

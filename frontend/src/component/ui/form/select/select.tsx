@@ -27,11 +27,9 @@ export const Select = ({
     onChange,
 }: Props) => {
     const { setValue } = useFormContext();
-    const [innerValue, setInnerValue] = React.useState(
-        defaultValue ?? options[0]?.value ?? '',
-    );
+    const [innerValue, setInnerValue] = React.useState(0);
     const value = valueProp ?? innerValue;
-    const isChanged = value !== options[0]?.value;
+    const isChanged = value !== 0;
 
     React.useEffect(() => {
         setValue(name, value, { shouldValidate: true });
@@ -68,7 +66,7 @@ export const Select = ({
                 )}
             >
                 <span className={cn('truncate text-sm font-medium', isChanged && 'text-dragon')}>
-                    {selectedLabel || '-'}
+                    {selectedLabel || 'Любой'}
                 </span>
                 <svg
                     width="14"
@@ -102,6 +100,12 @@ export const Select = ({
                                 : 'scale-95 opacity-0 -translate-y-1',
                         )}
                     >
+                        <Option
+                            key={0}
+                            label={"Любой"}
+                            isActive={0 === value}
+                            onClick={() => handleSelect(0)}
+                        />
                         {options.map((opt) => (
                             <Option
                                 key={opt.value}

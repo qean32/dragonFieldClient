@@ -6,3 +6,4 @@ export * from './reset-password';
 export * from './change-password';
 export * from './category';
 export * from './subCategory-select';
+export * from './subcategory-form';
