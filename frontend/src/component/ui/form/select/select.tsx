@@ -14,7 +14,10 @@ interface Props {
     name: string;
     defaultValue?: string;
     onChange?: (value: number) => void;
+    anyLabel?: string;
 }
+
+const ANY_VALUE = 0;
 
 export const Select = ({
     icon,
@@ -25,22 +28,41 @@ export const Select = ({
     value: valueProp,
     defaultValue,
     onChange,
+    anyLabel = 'Любой',
 }: Props) => {
     const { setValue } = useFormContext();
-    const [innerValue, setInnerValue] = React.useState(0);
-    const value = valueProp ?? innerValue;
-    const isChanged = value !== 0;
+    const [innerValue, setInnerValue] = React.useState<number>(ANY_VALUE);
+
+    const isControlled = valueProp !== undefined;
+
+    const normalizedProp =
+        valueProp == null || valueProp === ''
+            ? ANY_VALUE
+            : Number(valueProp);
+
+    const value = isControlled
+        ? Number.isFinite(normalizedProp)
+            ? normalizedProp
+            : ANY_VALUE
+        : innerValue;
+
+    const isChanged = value !== ANY_VALUE;
 
     React.useEffect(() => {
-        setValue(name, value, { shouldValidate: true });
+        if (value === ANY_VALUE) {
+            setValue(name, undefined, { shouldValidate: true, shouldDirty: true });
+        } else {
+            setValue(name, value, { shouldValidate: true, shouldDirty: true });
+        }
     }, [name, value, setValue]);
 
     const { open, state, triggerRef, toggleMenu, closeMenu, panelProps } = useSelect();
 
-    const selectedLabel = options.find((o) => o.value === value)?.label ?? value;
+    const selectedOption = options.find((o) => Number(o.value) === value);
+    const selectedLabel = value === ANY_VALUE ? anyLabel : selectedOption?.label ?? anyLabel;
 
     const handleSelect = (val: number) => {
-        if (valueProp === undefined) setInnerValue(val);
+        if (!isControlled) setInnerValue(val);
         onChange?.(val);
         closeMenu();
     };
@@ -66,7 +88,7 @@ export const Select = ({
                 )}
             >
                 <span className={cn('truncate text-sm font-medium', isChanged && 'text-dragon')}>
-                    {selectedLabel || 'Любой'}
+                    {selectedLabel}
                 </span>
                 <svg
                     width="14"
@@ -101,17 +123,17 @@ export const Select = ({
                         )}
                     >
                         <Option
-                            key={0}
-                            label={"Любой"}
-                            isActive={0 === value}
-                            onClick={() => handleSelect(0)}
+                            key={ANY_VALUE}
+                            label={anyLabel}
+                            isActive={value === ANY_VALUE}
+                            onClick={() => handleSelect(ANY_VALUE)}
                         />
                         {options.map((opt) => (
                             <Option
                                 key={opt.value}
                                 label={opt.label}
-                                isActive={opt.value === value}
-                                onClick={() => handleSelect(opt.value)}
+                                isActive={Number(opt.value) === value}
+                                onClick={() => handleSelect(Number(opt.value))}
                             />
                         ))}
                     </div>

@@ -4,7 +4,7 @@ import React from 'react'
 interface Props {
     reverse?: boolean
     children: React.ReactNode
-    payload_id: number | string
+    payload_id: number | null
 }
 
 

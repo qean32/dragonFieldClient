@@ -7,9 +7,9 @@ export interface Card {
     "subCategoryId": number;
     "authorId": number;
     "attributes": { [_ in string]?: any } | null;
-    "category"?: Category | null;
-    "subCategory"?: SubCategory | null;
-    "author"?: User | null;
+    "category"?: Category;
+    "subCategory"?: SubCategory;
+    "author"?: User;
     "name": string;
     "subtitle": string;
     "description": string;
@@ -31,7 +31,7 @@ export interface SubCategory {
     "id": number;
     "name": string;
     "categoryId": number;
-    "category"?: Category | null;
+    "category"?: Category;
 }
 
 export interface Tag {

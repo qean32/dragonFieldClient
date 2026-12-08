@@ -25,12 +25,12 @@ export const FilterCatalog = ({ className }: Props) => {
             <form onSubmit={form.handleSubmit(() => { })}>
                 <aside
                     className={cn(
-                        'flex w-full flex-col gap-5 rounded-2xl bg-darkness px-5 pt-5 pb-8 sm:gap-6 sm:pb-10 2xl:gap-7 2xl:p-6',
+                        'flex w-full flex-col rounded-2xl bg-darkness px-5 pt-5 pb-8 gap-5',
                         'sm:w-74 2xl:w-86',
                         className,
                     )}
                 >
-                    <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-2">
                             <ThreePointIcon className="w-5 shrink-0 translate-y-1 rotate-90" />
                             <Title size="sm" className="mt-0 truncate">Фильтры</Title>
@@ -41,42 +41,24 @@ export const FilterCatalog = ({ className }: Props) => {
                     </div>
 
                     <Search name="name" />
-
-                    <div className="grid grid-cols-2 gap-3">
-                        <Select
-                            icon={<LogoIcon />}
-                            title="Категория"
-                            options={categories ? categories?.map(item => {
-                                return {
-                                    value: item.id,
-                                    label: item.name
-                                }
-                            }) : []}
-                            name="categoryId"
-                        />
-                        <SubCategorySelect />
-                    </div>
-
+                    <MultipleSelect
+                        icon={<LogoIcon />}
+                        title="Тэги"
+                        options={[]}
+                        name="tags"
+                    />
                     <Select
                         icon={<LogoIcon />}
-                        title="Мой список"
-                        options={[]}
-                        name="myList"
+                        title="Категория"
+                        options={categories ? categories?.map(item => {
+                            return {
+                                value: item.id,
+                                label: item.name
+                            }
+                        }) : []}
+                        name="categoryId"
                     />
-
-                    <MultipleSelect
-                        icon={<LogoIcon />}
-                        title="Жанры"
-                        options={[]}
-                        name="genres"
-                    />
-
-                    <MultipleSelect
-                        icon={<LogoIcon />}
-                        title="Темы"
-                        options={[]}
-                        name="themes"
-                    />
+                    <SubCategorySelect />
                 </aside>
             </form>
         </FormProvider>

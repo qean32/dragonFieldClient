@@ -23,7 +23,7 @@ type SubCategory struct {
 	Name string `json:"name" gorm:"not null;size:255;uniqueIndex:idx_subcategory_category_name,priority:2"`
 
 	CategoryId int       `json:"categoryId" gorm:"index;not null;uniqueIndex:idx_subcategory_category_name,priority:1"`
-	Category   *Category `json:"category,omitempty" gorm:"foreignKey:CategoryId"`
+	Category   Category `json:"category,omitempty" gorm:"foreignKey:CategoryId"`
 }
 
 type Card struct {
@@ -35,9 +35,9 @@ type Card struct {
 
 	Attributes map[string]any `json:"attributes" gorm:"serializer:json;type:jsonb"`
 
-	Category    *Category    `json:"category,omitempty"    gorm:"foreignKey:CategoryId"`
-	SubCategory *SubCategory `json:"subCategory,omitempty" gorm:"foreignKey:SubCategoryId"`
-	Author      *User        `json:"author,omitempty"      gorm:"foreignKey:AuthorId"`
+	Category    Category    `json:"category,omitempty"    gorm:"foreignKey:CategoryId"`
+	SubCategory SubCategory `json:"subCategory,omitempty" gorm:"foreignKey:SubCategoryId"`
+	Author      User        `json:"author,omitempty"      gorm:"foreignKey:AuthorId"`
 
 	Name        string `json:"name"        gorm:"not null;size:255"`
 	SubTitle    string `json:"subtitle"    gorm:"size:255"`

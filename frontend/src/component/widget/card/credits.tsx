@@ -1,7 +1,9 @@
 import { cn } from '@/lib/func';
+import { User } from '@/model';
+import { Link } from 'react-router-dom';
 
 interface Props {
-    author?: string;
+    author?: User;
     onClick?: () => void;
     className?: string;
 }
@@ -17,12 +19,13 @@ export const Credits = ({ author, onClick, className }: Props) => {
             )}
         >
             Автор:{' '}
-            <span
+            <Link
                 onClick={onClick}
+                to={`/profile/${author.id}`}
                 className="cursor-pointer text-magic-light hover:underline"
             >
-                {author}
-            </span>
+                {author.name}
+            </Link>
         </div>
     );
 };

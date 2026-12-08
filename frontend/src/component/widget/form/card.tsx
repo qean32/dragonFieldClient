@@ -16,74 +16,63 @@ import { cardService } from "@/service";
 import { handleRequest, toast_ } from "@/lib/func";
 import { useNavigate } from "react-router-dom";
 import type { Card } from "@/model";
+import { modeEnum } from '@/pages';
 
 interface Props {
     defaultValues?: Partial<cardFormSchema>;
     aspect?: number;
     className?: string;
-    mode?: 'create' | 'update';
-    cardId?: number;
-    buttonText?: string;
-    successMessage?: string;
-    onSuccess?: (card: Card) => void;
+    mode?: modeEnum;
+    cardId: number
 }
 
 export const CardForm = ({
     className,
     aspect = 4 / 5,
-    mode = 'create',
+    defaultValues,
     cardId,
-    buttonText,
-    successMessage,
-    onSuccess,
+    mode
 }: Props) => {
     const navigate = useNavigate();
     const { form, submitHandler } = useMyForm<cardFormSchema>(
         cardSchema,
         async (data: cardFormSchema) => {
-            if (mode === 'update') {
-                if (!cardId) {
-                    toast_("Ошибка: не указан ID карточки");
-                    return;
-                }
+            if (mode === modeEnum.update) {
                 handleRequest<cardFormSchema, Card>({
-                    callback: (updatedCard) => {
-                        toast_(successMessage ?? "Карточка обновлена");
-                        onSuccess?.(updatedCard);
+                    callback: () => {
+                        toast_("Карточка обновлена");
                         navigate(`/card/${cardId}`);
                     },
                     data,
-                    fetch: (d) => cardService.update({
-                        id: cardId,
-                        categoryId: d.categoryId,
-                        subCategoryId: d.subCategoryId,
-                        name: d.name,
-                        subtitle: d.subtitle,
-                        description: d.description,
-                        label: undefined,
-                        gallery: [],
-                        tagIds: d.tagIds ?? [],
-                        relatedIds: d.relatedIds ?? [],
-                        attributes: d.attributes ?? undefined,
-                    }),
+                    fetch: (d) => {
+                        const { label, gallery, tagIds, relatedIds, attributes, ...rest } = d;
+
+                        return cardService.update({
+                            id: cardId,
+                            ...rest,
+                            label: label ?? undefined,
+                            gallery: gallery ?? undefined,
+                            tagIds: tagIds ?? undefined,
+                            relatedIds: relatedIds ?? undefined,
+                            attributes: attributes ?? undefined,
+                        });
+                    },
                 });
             } else {
                 handleRequest<cardFormSchema, Card>({
                     callback: () => {
-                        toast_(successMessage ?? "Карточка создана");
-                        onSuccess?.(undefined as unknown as Card);
-                        navigate("/");
+                        toast_("Карточка создана");
+                        navigate("/catalog");
                     },
                     data,
                     fetch: (d) => cardService.create(d),
                 });
             }
         },
-        (errors) => {
-            const first = Object.values(errors as Record<string, { message?: string }>)[0]?.message;
-            toast_(first ?? (mode === 'update' ? "Ошибка при обновлении карточки" : "Ошибка при создании карточки"));
-        },
+        () => { },
+        defaultValues
     );
+    console.log(defaultValues)
 
     return (
         <FormProvider {...form}>
@@ -100,8 +89,8 @@ export const CardForm = ({
 
                         <div className="flex min-w-0 flex-1 flex-col gap-4">
                             <div className="flex flex-col">
-                                <TextInput name="name" title="Имя персонажа" placeholder="..." />
-                                <TextInput name="name" title="Прочие имена" placeholder="..." />
+                                <TextInput name="name" title="Наименование" placeholder="..." />
+                                <TextInput name="subtitle" title="Пол заголовок" placeholder="..." />
                             </div>
                             <MultipleSelect
                                 name="tags"
@@ -123,7 +112,7 @@ export const CardForm = ({
                     <TextArea name="description" title="" />
                 </section>
 
-                <Button type="submit" variant="secondary">{buttonText ?? (mode === 'update' ? 'Обновить карточку' : 'Создать карточку')}</Button>
+                <Button type="submit" variant="secondary">{mode == modeEnum.update ? 'Обновить карточку' : 'Создать карточку'}</Button>
             </form>
         </FormProvider>
     );

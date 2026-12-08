@@ -1,28 +1,29 @@
 import { Layout } from '@/component/core';
-import { CardForm } from '@/component/widget';
-import { cardService } from '@/service';
+import { CardForm, NoFoundNotification } from '@/component/widget';
+import { createCardKit } from '@/config';
 import { useGetRequest } from '@/lib/hook';
-import { useParams } from 'react-router-dom';
-import type { Card as CardModel } from '@/model';
-import type { cardFormSchema } from '@/model/schema';
+import { Card, cardFormSchema } from '@/model';
+import { cardService } from '@/service';
+import { useParams, useSearchParams } from 'react-router-dom';
 
-export const UpdateCard = () => {
-    const { id } = useParams();
-    const cardId = id ? Number(id) : 0;
+export enum modeEnum {
+    update = "update", create = "create"
+}
+export const RedactorCard = () => {
+    const [params] = useSearchParams();
+    const id = params.get('id');
+    const { category } = useParams()
+    const mode: modeEnum = id ? modeEnum.update : modeEnum.create
 
-    if (!id || !cardId) {
-        return;
-    }
-
-    const { data: card } = useGetRequest<{ id: number }, CardModel, { id: number }>({
+    const { data: card } = useGetRequest<{ id: number }, Card, { id: number }>({
         buildData: (p) => ({ id: p.id }),
         fetch: (d) => cardService.get(d.id),
-        params: { id: cardId },
+        params: { id: Number(id) },
         enabled: !!id,
-    });
+    })
 
-    if (!card) {
-        return;
+    if (!card || card == null || !category) {
+        return <NoFoundNotification message='Ничего не нашел!' />
     }
 
     const defaultValues: Partial<cardFormSchema> = {
@@ -50,18 +51,17 @@ export const UpdateCard = () => {
             <div className="relative">
                 <header className="mb-8 flex flex-col gap-2">
                     <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl min-[900px]:text-5xl">
-                        Редактирование карточки
+                        {modeEnum.update ? "Редактирование карточки" : "Создание карточки"}
                     </h1>
                     <div className="mt-1 h-1 w-16 rounded-full bg-linear-to-r from-dragon-magic to-transparent" />
                 </header>
 
                 <div className="rounded-2xl bg-dark-primary/60 p-5 shadow-2xl backdrop-blur-sm sm:p-7 2xl:p-9">
                     <CardForm
+                        {...{ ...createCardKit[category] }}
                         defaultValues={defaultValues}
-                        mode="update"
-                        cardId={cardId}
-                        buttonText="Обновить карточку"
-                        successMessage="Карточка обновлена"
+                        mode={mode}
+                        cardId={card.id}
                     />
                 </div>
             </div>

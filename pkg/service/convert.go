@@ -34,15 +34,15 @@ func cardToModel(c *card.Card) model.Card {
 	}
 	if cat := c.GetCategory(); cat != nil {
 		m := categoryToModel(cat)
-		out.Category = &m
+		out.Category = m
 	}
 	if sub := c.GetSubCategory(); sub != nil {
 		m := subCategoryToModel(sub)
-		out.SubCategory = &m
+		out.SubCategory = m
 	}
 	if author := c.GetAuthor(); author != nil {
 		m := userToModel(author)
-		out.Author = &m
+		out.Author = m
 	}
 	if tags := c.GetTags(); len(tags) > 0 {
 		out.Tags = make([]model.Tag, 0, len(tags))

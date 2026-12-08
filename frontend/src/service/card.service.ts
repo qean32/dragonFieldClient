@@ -10,19 +10,7 @@ import type {
     FileUploadInput,
 } from "../../bindings/dragonfieldclient/pkg/service/index";
 import type { Card } from "../../bindings/dragonfieldclient/pkg/model/models";
-import type { cardFormSchema } from "@/model/schema";
-import { blobFile } from "@/lib/func"; // подгоните путь
-
-const toUpload = async (file: File): Promise<FileUploadInput> => {
-    const dataUrl = await blobFile(file);
-    // dataUrl = "data:image/jpeg;base64,/9j/4AAQ..."
-    const base64 = dataUrl.split(",", 2)[1] ?? "";
-    return {
-        filename: file.name,
-        mimeType: file.type,
-        content: base64,
-    };
-};
+import { cardFormSchema } from "@/model";
 
 export interface CardFilters {
     skip?: number;
@@ -50,19 +38,14 @@ export interface UpdateCardInput {
 
 export class CardService {
     async create(data: cardFormSchema): Promise<Card> {
-        const label = data.label ? await toUpload(data.label) : null;
-        const gallery = data.gallery
-            ? await Promise.all(data.gallery.map(toUpload))
-            : null;
-
         return CreateCard({
             categoryId: data.categoryId,
             subCategoryId: data.subCategoryId,
             name: data.name,
             subtitle: data.subtitle,
             description: data.description,
-            label,
-            gallery,
+            label: data.label ?? null,
+            gallery: data.gallery ?? null,
             tagIds: data.tagIds ?? [],
             relatedIds: data.relatedIds ?? [],
             attributes: data.attributes ?? {},

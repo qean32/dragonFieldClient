@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { cn } from '@/lib/func';
+import { cn, getStaticUrl } from '@/lib/func';
 
 interface Props {
     images: string[];
@@ -13,7 +13,7 @@ export const ImageGallery = ({ images, className }: Props) => {
         <div className={cn('flex flex-col gap-3', className)}>
             <div className="relative h-80 max-w-[60vh] w-full overflow-hidden rounded-xl bg-dark-card sm:h-105 min-90:h-85 2xl:h-110">
                 <img
-                    src={images[activeIdx]}
+                    src={getStaticUrl(images[activeIdx])}
                     alt="Character"
                     className="h-full w-full object-cover transition-opacity duration-300"
                 />
@@ -30,7 +30,7 @@ export const ImageGallery = ({ images, className }: Props) => {
                                 activeIdx === idx ? 'border-magic' : 'border-transparent opacity-60 hover:opacity-100',
                             )}
                         >
-                            <img src={img} alt="" className="h-full w-full object-cover" />
+                            <img src={getStaticUrl(img)} alt="" className="h-full w-full object-cover" />
                         </button>
                     ))}
                 </div>

@@ -22,8 +22,7 @@ export const Router = () => {
 
                 <Route element={<page.Card />} path="/card/:id" />
 
-                <Route element={<ProtectedRouteAuth><page.CreateCard /></ProtectedRouteAuth>} path="/create-card/:category" />
-                <Route element={<ProtectedRouteAuth><page.UpdateCard /></ProtectedRouteAuth>} path="/update-card/:id" />
+                <Route element={<ProtectedRouteAuth><page.RedactorCard /></ProtectedRouteAuth>} path="/redactor-card/:category" />
                 <Route element={<ProtectedRouteAuth><page.CreateTag /></ProtectedRouteAuth>} path="/create-tag" />
                 <Route element={<ProtectedRouteAuth><page.CreateCategory /></ProtectedRouteAuth>} path="/create-category" />
                 <Route element={<ProtectedRouteAuth><page.CreateSubCategory /></ProtectedRouteAuth>} path="/create-subcategory/:id" />
