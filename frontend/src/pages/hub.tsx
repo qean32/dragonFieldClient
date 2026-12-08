@@ -22,31 +22,31 @@ const ITEMS: CreateItem[] = [
     {
         title: 'Персонаж',
         description: 'Герой, NPC или легендарная личность',
-        href: '/create-card/character/',
+        href: '/redactor-card/character/',
         icon: <PersonIcon />,
     },
     {
         title: 'Сущность',
         description: 'Фракция, бог, организация или раса',
-        href: '/create-card/entity/',
+        href: '/redactor-card/entity/',
         icon: <BookIcon />,
     },
     {
         title: 'Предмет',
         description: 'Артефакт, оружие или редкий ресурс',
-        href: '/create-card/item/',
+        href: '/redactor-card/item/',
         icon: <ForgeIcon />,
     },
     {
         title: 'Карта',
         description: 'Локация, подземелье или регион',
-        href: '/create-card/map/',
+        href: '/redactor-card/map/',
         icon: <MapIcon />,
     },
     {
         title: 'Механика',
         description: 'Правило, система или способность мира',
-        href: '/create-card/mechanics/',
+        href: '/redactor-card/mechanics/',
         icon: <LogoIcon className='transition duration-300' />,
     },
     {

@@ -1,10 +1,18 @@
 import z from "zod";
+import { FileUploadInput } from "../../../bindings/dragonfieldclient/pkg/service";
+
+export type FileValue = File | FileUploadInput;
 
 export const fileUploadInputSchema = z.object({
     filename: z.string().min(1),
     mimeType: z.string().min(1),
     content: z.string().nullable(),
 });
+
+export const fileValueSchema = z.union([
+    z.instanceof(File),
+    fileUploadInputSchema,
+]);
 
 export const cardSchema = z.object({
     categoryId: z.number().int().positive(),
@@ -14,8 +22,8 @@ export const cardSchema = z.object({
     subtitle: z.string().max(255).default(""),
     description: z.string().default(""),
 
-    label: fileUploadInputSchema.nullable(),
-    gallery: z.array(fileUploadInputSchema).nullable(),
+    label: fileValueSchema.nullable(),
+    gallery: z.array(fileValueSchema).nullable(),
 
     tagIds: z.array(z.number().int().positive()).nullable().default([]),
     relatedIds: z.array(z.number().int().positive()).nullable().default([]),

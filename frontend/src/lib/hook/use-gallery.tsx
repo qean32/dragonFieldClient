@@ -1,83 +1,70 @@
-import * as React from 'react';
-import { useFormContext, useWatch } from 'react-hook-form';
+import React from 'react';
+import { useFormContext } from 'react-hook-form';
+import { fileValueToPreview } from '@/lib/func';
+import type { FileValue } from '@/model';
 
 interface Options {
     name: string;
     max?: number;
 }
 
-export const useGallery = ({ name, max = 20 }: Options) => {
-    const { formState: { errors }, control, setValue } = useFormContext();
-
-    const watched = useWatch({ control, name }) as File[] | undefined;
-    const files = React.useMemo(() => watched ?? [], [watched]);
-
+export const useGallery = ({ name, max = 10 }: Options) => {
+    const { watch, setValue } = useFormContext();
     const inputRef = React.useRef<HTMLInputElement>(null);
+
+    const raw = watch(name) as FileValue[] | null | undefined;
+    const files = React.useMemo(() => raw ?? [], [raw]);
 
     const [dragOver, setDragOver] = React.useState(false);
     const [removing, setRemoving] = React.useState<Set<number>>(new Set());
-    const [previews, setPreviews] = React.useState<string[]>([]);
+    const [error, setError] = React.useState<string | null>(null);
 
-    const error = errors[name]?.message as string | undefined;
+    const previews = React.useMemo(
+        () => files.map((v) => fileValueToPreview(v) ?? ''),
+        [files],
+    );
 
     React.useEffect(() => {
-        const urls = files.map((f) => URL.createObjectURL(f));
-        setPreviews(urls);
-        return () => urls.forEach((u) => URL.revokeObjectURL(u));
-    }, [files]);
-
-    const addImages = React.useCallback(
-        (list: FileList | File[]) => {
-            const arr = Array.from(list).filter((f) => f.type.startsWith('image/'));
-            if (!arr.length) return;
-
-            const remaining = max - files.length;
-            const toAdd = arr.slice(0, Math.max(0, remaining));
-            if (!toAdd.length) return;
-
-            setValue(name, [...files, ...toAdd], {
-                shouldValidate: true,
-                shouldDirty: true,
+        return () => {
+            files.forEach((v, i) => {
+                if (v instanceof File && previews[i]) URL.revokeObjectURL(previews[i]);
             });
-        },
-        [files, max, name, setValue],
-    );
+        };
+    }, [files, previews]);
 
-    const handleFiles = React.useCallback(
-        (e: React.ChangeEvent<HTMLInputElement>) => {
-            if (e.target.files) addImages(e.target.files);
-            e.target.value = '';
-        },
-        [addImages],
-    );
+    const applyFiles = (incoming: File[]) => {
+        if (!incoming.length) return;
+        const next = [...files, ...incoming].slice(0, max);
+        setValue(name, next, { shouldValidate: true, shouldDirty: true });
+        setError(null);
+    };
 
-    const handleDrop = React.useCallback(
-        (e: React.DragEvent<HTMLDivElement>) => {
-            e.preventDefault();
-            setDragOver(false);
-            if (e.dataTransfer.files) addImages(e.dataTransfer.files);
-        },
-        [addImages],
-    );
+    const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const list = e.target.files;
+        if (!list) return;
+        applyFiles(Array.from(list));
+        e.target.value = '';
+    };
 
-    const remove = React.useCallback(
-        (idx: number) => {
-            setRemoving((prev) => new Set(prev).add(idx));
-            window.setTimeout(() => {
-                setValue(
-                    name,
-                    files.filter((_, i) => i !== idx),
-                    { shouldValidate: true, shouldDirty: true },
-                );
-                setRemoving((prev) => {
-                    const next = new Set(prev);
-                    next.delete(idx);
-                    return next;
-                });
-            }, 200);
-        },
-        [files, name, setValue],
-    );
+    const handleDrop = (e: React.DragEvent<HTMLElement>) => {
+        e.preventDefault();
+        setDragOver(false);
+        const dropped = Array.from(e.dataTransfer.files).filter((f) =>
+            f.type.startsWith('image/'),
+        );
+        applyFiles(dropped);
+    };
+
+    const remove = (index: number) => {
+        setRemoving((prev) => new Set(prev).add(index));
+        const next = files.filter((_, i) => i !== index);
+        setValue(name, next, { shouldValidate: true, shouldDirty: true });
+        setRemoving((prev) => {
+            const copy = new Set(prev);
+            copy.delete(index);
+            return copy;
+        });
+    };
 
     return {
         files,
@@ -86,7 +73,6 @@ export const useGallery = ({ name, max = 20 }: Options) => {
         inputRef,
         dragOver,
         removing,
-        max,
         setDragOver,
         handleFiles,
         handleDrop,

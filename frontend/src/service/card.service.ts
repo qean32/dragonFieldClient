@@ -11,6 +11,7 @@ import type {
 } from "../../bindings/dragonfieldclient/pkg/service/index";
 import type { Card } from "../../bindings/dragonfieldclient/pkg/model/models";
 import { cardFormSchema } from "@/model";
+import { toUploadInput } from "@/lib/func";
 
 export interface CardFilters {
     skip?: number;
@@ -29,8 +30,8 @@ export interface UpdateCardInput {
     name?: string;
     subtitle?: string;
     description?: string;
-    label?: FileUploadInput;
-    gallery?: FileUploadInput[];
+    label?: FileUploadInput | null;
+    gallery?: FileUploadInput[] | null;
     tagIds?: number[];
     relatedIds?: number[];
     attributes?: Record<string, unknown>;
@@ -38,14 +39,19 @@ export interface UpdateCardInput {
 
 export class CardService {
     async create(data: cardFormSchema): Promise<Card> {
+        const label = data.label ? await toUploadInput(data.label) : null;
+        const gallery = data.gallery
+            ? await Promise.all(data.gallery.map(toUploadInput))
+            : null;
+
         return CreateCard({
             categoryId: data.categoryId,
             subCategoryId: data.subCategoryId,
             name: data.name,
             subtitle: data.subtitle,
             description: data.description,
-            label: data.label ?? null,
-            gallery: data.gallery ?? null,
+            label,
+            gallery,
             tagIds: data.tagIds ?? [],
             relatedIds: data.relatedIds ?? [],
             attributes: data.attributes ?? {},

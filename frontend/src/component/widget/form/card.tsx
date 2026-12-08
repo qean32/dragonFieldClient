@@ -10,7 +10,7 @@ import {
 import { useMyForm } from '@/lib/hook';
 import { cardFormSchema, cardSchema } from '@/model';
 import { FormProvider } from 'react-hook-form';
-import { cn } from '@/lib/func';
+import { cn, toUploadInput } from '@/lib/func';
 import { LogoIcon } from '@/assets/icon';
 import { cardService } from "@/service";
 import { handleRequest, toast_ } from "@/lib/func";
@@ -23,7 +23,7 @@ interface Props {
     aspect?: number;
     className?: string;
     mode?: modeEnum;
-    cardId: number
+    cardId: number;
 }
 
 export const CardForm = ({
@@ -31,7 +31,7 @@ export const CardForm = ({
     aspect = 4 / 5,
     defaultValues,
     cardId,
-    mode
+    mode,
 }: Props) => {
     const navigate = useNavigate();
     const { form, submitHandler } = useMyForm<cardFormSchema>(
@@ -44,17 +44,24 @@ export const CardForm = ({
                         navigate(`/card/${cardId}`);
                     },
                     data,
-                    fetch: (d) => {
-                        const { label, gallery, tagIds, relatedIds, attributes, ...rest } = d;
+                    fetch: async (d) => {
+                        const label = d.label ? await toUploadInput(d.label) : null;
+                        const gallery = d.gallery
+                            ? await Promise.all(d.gallery.map(toUploadInput))
+                            : null;
 
                         return cardService.update({
                             id: cardId,
-                            ...rest,
-                            label: label ?? undefined,
-                            gallery: gallery ?? undefined,
-                            tagIds: tagIds ?? undefined,
-                            relatedIds: relatedIds ?? undefined,
-                            attributes: attributes ?? undefined,
+                            categoryId: d.categoryId,
+                            subCategoryId: d.subCategoryId,
+                            name: d.name,
+                            subtitle: d.subtitle,
+                            description: d.description,
+                            label,
+                            gallery,
+                            tagIds: d.tagIds ?? [],
+                            relatedIds: d.relatedIds ?? [],
+                            attributes: d.attributes ?? undefined,
                         });
                     },
                 });
@@ -70,9 +77,8 @@ export const CardForm = ({
             }
         },
         () => { },
-        defaultValues
+        defaultValues,
     );
-    console.log(defaultValues)
 
     return (
         <FormProvider {...form}>
@@ -112,7 +118,9 @@ export const CardForm = ({
                     <TextArea name="description" title="" />
                 </section>
 
-                <Button type="submit" variant="secondary">{mode == modeEnum.update ? 'Обновить карточку' : 'Создать карточку'}</Button>
+                <Button type="submit" variant="secondary">
+                    {mode === modeEnum.update ? 'Обновить карточку' : 'Создать карточку'}
+                </Button>
             </form>
         </FormProvider>
     );

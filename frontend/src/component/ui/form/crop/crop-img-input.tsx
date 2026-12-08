@@ -2,7 +2,8 @@ import React from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useModal } from '@/lib/hook';
 import { CropModal } from './crop-modal';
-import { blobFile, cn } from '@/lib/func';
+import { blobFile, cn, fileValueToPreview, getStaticUrl } from '@/lib/func';
+import type { FileValue } from '@/model';
 
 interface Props {
     className?: string;
@@ -10,7 +11,7 @@ interface Props {
     name: string;
     defaultValue?: string;
     originalName?: string;
-    aspect?: number
+    aspect?: number;
 }
 
 export const CropImgInput: React.FC<Props> = ({
@@ -22,20 +23,17 @@ export const CropImgInput: React.FC<Props> = ({
     originalName,
 }) => {
     const { setValue, watch } = useFormContext();
-    const file = watch(name) as File | undefined;
+    const value = watch(name) as FileValue | null | undefined;
     const { open, close } = useModal();
     const id = React.useId();
 
-    const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
+    const previewUrl = React.useMemo(() => fileValueToPreview(value), [value]);
+
     React.useEffect(() => {
-        if (!file) {
-            setPreviewUrl(null);
-            return;
-        }
-        const url = URL.createObjectURL(file);
-        setPreviewUrl(url);
-        return () => URL.revokeObjectURL(url);
-    }, [file]);
+        return () => {
+            if (value instanceof File && previewUrl) URL.revokeObjectURL(previewUrl);
+        };
+    }, [value, previewUrl]);
 
     const changeHandler = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const f = e.target.files?.[0];
@@ -71,10 +69,10 @@ export const CropImgInput: React.FC<Props> = ({
             >
                 {preview ? (
                     <img
-                        src={preview}
+                        src={getStaticUrl(preview)}
                         alt=""
                         style={{ aspectRatio: aspect }}
-                        className="bject-cover transition-transform duration-300 group-hover:scale-101"
+                        className="object-cover transition-transform duration-300 group-hover:scale-101"
                     />
                 ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-smoke-muted">
