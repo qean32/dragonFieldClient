@@ -2,14 +2,13 @@ import { BrowserRouter, Route, Routes } from "react-router-dom"
 import * as page from '@/pages'
 import { Sidebar } from "./component/widget/sidebar/sidebar"
 import { ProtectedRouteAuth } from "./pages/protected-route"
-import { GlobalLoading } from '@/component/widget'
 import { useTrySetUser } from "./lib/hook"
 
 export const Router = () => {
     useTrySetUser()
     return (
         <BrowserRouter>
-            <GlobalLoading />
+            {/* <GlobalLoading /> */}
             <Sidebar />
 
             <Routes>

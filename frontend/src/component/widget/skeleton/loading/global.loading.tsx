@@ -20,8 +20,9 @@ export const GlobalLoading: React.FC<Props> = ({
         tip?.[getBetweenNumber(0, (tip?.length ?? 1) - 1)] ?? tip?.[0] ?? '',
     );
 
+    if (infinity) return;
+    if (boolean) return;
     React.useEffect(() => {
-        if (infinity) return;
         const timer = setTimeout(off, duration);
         return () => clearTimeout(timer);
     }, [off, duration, infinity]);

@@ -1,6 +1,5 @@
-import React, { useCallback, useState } from 'react';
-import ReactCrop, { type Crop, type PixelCrop, centerCrop, makeAspectCrop } from 'react-image-crop';
-import 'react-image-crop/dist/ReactCrop.css';
+import { useCallback, useState } from 'react';
+import Cropper, { type Area } from 'react-easy-crop';
 import { Button } from '@/component/ui';
 import { getCroppedImg } from '@/lib/func';
 
@@ -11,33 +10,23 @@ interface Props {
     aspect?: number;
 }
 
-function centerAspectCrop(width: number, height: number, aspect: number): Crop {
-    return centerCrop(
-        makeAspectCrop({ unit: '%', width: 90 }, aspect, width, height),
-        width,
-        height,
-    );
-}
+const DEFAULT_CROP = { x: 0, y: 0 };
 
 export const CropModal = ({ blob, onCropped, onCancel, aspect = 2 / 3 }: Props) => {
-    const [crop, setCrop] = useState<Crop>();
-    const [completedCrop, setCompletedCrop] = useState<PixelCrop>();
-    const imgRef = React.useRef<HTMLImageElement>(null);
+    const [crop, setCrop] = useState(DEFAULT_CROP);
+    const [zoom, setZoom] = useState(1);
+    const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
 
-    const onImageLoad = useCallback(
-        (e: React.SyntheticEvent<HTMLImageElement>) => {
-            const { width, height } = e.currentTarget;
-            setCrop(centerAspectCrop(width, height, aspect));
-        },
-        [aspect],
-    );
+    const onCropComplete = useCallback((_: Area, croppedAreaPixels: Area) => {
+        setCroppedAreaPixels(croppedAreaPixels);
+    }, []);
 
     const cropHandler = useCallback(async () => {
-        if (!completedCrop || !imgRef.current) return;
+        if (!croppedAreaPixels) return;
 
         try {
-            // getCroppedImg должен принимать { image, crop } — см. ниже
-            const blobUrl = await getCroppedImg(imgRef.current, completedCrop);
+            // Передаём URL (blob) и координаты кропа — без HTMLImageElement
+            const blobUrl = await getCroppedImg(blob, croppedAreaPixels);
             const res = await fetch(blobUrl);
             const file = new File([await res.blob()], 'cropped.png', {
                 type: 'image/png',
@@ -48,33 +37,30 @@ export const CropModal = ({ blob, onCropped, onCancel, aspect = 2 / 3 }: Props) 
             console.error(e);
             onCancel();
         }
-    }, [completedCrop, onCropped, onCancel]);
+    }, [blob, croppedAreaPixels, onCropped, onCancel]);
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="flex max-h-[60vh] w-full items-center justify-center overflow-hidden rounded-lg bg-black">
+            <div className="relative h-[60vh] w-full overflow-hidden rounded-lg bg-black">
                 {blob && (
-                    <ReactCrop
+                    <Cropper
+                        image={blob}
                         crop={crop}
-                        onChange={(_, percentCrop) => setCrop(percentCrop)}
-                        onComplete={(c) => setCompletedCrop(c)}
+                        zoom={zoom}
                         aspect={aspect}
-                        keepSelection
-                    >
-                        <img
-                            ref={imgRef}
-                            src={blob}
-                            alt="Crop"
-                            onLoad={onImageLoad}
-                            className="max-h-[60vh] w-auto"
-                        />
-                    </ReactCrop>
+                        cropShape="rect"
+                        onCropChange={setCrop}
+                        onZoomChange={setZoom}   // ← прямой setZoom
+                        onCropComplete={onCropComplete}
+                    />
                 )}
             </div>
 
             <div className="flex justify-end gap-2">
-                <Button variant="ghost" onClick={onCancel}>Отмена</Button>
-                <Button onClick={cropHandler} disabled={!completedCrop?.width || !completedCrop?.height}>
+                <Button variant="ghost" onClick={onCancel}>
+                    Отмена
+                </Button>
+                <Button onClick={cropHandler} disabled={!croppedAreaPixels}>
                     Обрезать
                 </Button>
             </div>

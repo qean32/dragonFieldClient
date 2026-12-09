@@ -106,14 +106,13 @@ export const Root = ({ entry, isTop, onClose }: Props) => {
                 role="dialog"
                 aria-modal="true"
                 className={cn(
-                    'relative z-10 flex w-full max-w-md flex-col rounded-lg bg-dark p-4 shadow-2xl sm:p-6',
+                    'relative z-10 flex w-full flex-col rounded-lg bg-dark p-4 shadow-2xl sm:p-6',
                     'max-h-[calc(100dvh-2rem)] overflow-y-auto',
-                    'transition-all duration-300',
+                    'transition-all duration-300 max-w-[90vh]',
                     state === stateModal.open
                         ? 'opacity-100 translate-y-0 scale-100'
                         : 'opacity-0 translate-y-3 scale-95',
                     !isTop && 'pointer-events-none opacity-50',
-                    '2xl:max-w-lg 2xl:p-8',
                 )}
                 style={{ transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)' }}
                 onClick={(e) => e.stopPropagation()}

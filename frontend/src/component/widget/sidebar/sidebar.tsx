@@ -69,9 +69,9 @@ export const Sidebar = ({ className }: Props) => {
                 />
                 <SidebarItem
                     icon={<CommunityIcon />}
-                    label="reset-psw"
-                    onClick={() => navigate('/reset-psw')}
-                    active={isActive('/reset-psw')}
+                    label="categories"
+                    onClick={() => navigate('/categories')}
+                    active={isActive('/categories')}
                 />
                 <SidebarItem
                     icon={<CommunityIcon />}

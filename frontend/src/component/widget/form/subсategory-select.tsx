@@ -19,6 +19,7 @@ export function SubCategorySelect({ }: Props) {
         return cat?.subCategories ?? [];
     }, [categories, categoryId]);
 
+    console.log(categoryId, subCategories)
     useEffect(() => {
         const currentSub = getValues("subCategory");
 
@@ -57,7 +58,7 @@ export function SubCategorySelect({ }: Props) {
                 value: item.id,
                 label: item.name,
             }))}
-            name={"subCategory"}
+            name={"subCategoryId"}
             value={subCategoryValue}
             anyLabel={"Любая"}
         />

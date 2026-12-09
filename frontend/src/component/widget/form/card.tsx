@@ -17,6 +17,7 @@ import { handleRequest, toast_ } from "@/lib/func";
 import { useNavigate } from "react-router-dom";
 import type { Card } from "@/model";
 import { modeEnum } from '@/pages';
+import { SubCategorySelect } from './subсategory-select';
 
 interface Props {
     defaultValues?: Partial<cardFormSchema>;
@@ -37,6 +38,7 @@ export const CardForm = ({
     const { form, submitHandler } = useMyForm<cardFormSchema>(
         cardSchema,
         async (data: cardFormSchema) => {
+            console.log(data)
             if (mode === modeEnum.update) {
                 handleRequest<cardFormSchema, Card>({
                     callback: () => {
@@ -76,7 +78,7 @@ export const CardForm = ({
                 });
             }
         },
-        () => { },
+        (data) => { console.log(data) },
         defaultValues,
     );
 
@@ -104,6 +106,7 @@ export const CardForm = ({
                                 icon={<LogoIcon />}
                                 title="Теги"
                             />
+                            <SubCategorySelect />
                         </div>
                     </div>
                 </section>
