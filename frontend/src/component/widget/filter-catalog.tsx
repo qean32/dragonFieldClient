@@ -1,7 +1,7 @@
 import { cn } from '@/lib/func';
 import { LogoIcon, ThreePointIcon } from '@/assets/icon';
-import { HiddenButton, MultipleSelect, Search, Select } from '@/component/ui';
-import { useMyForm, useCategory, useTrySetCategory } from '@/lib/hook';
+import { HiddenButton, Search, Select, SetTags } from '@/component/ui';
+import { useMyForm, useCategory } from '@/lib/hook';
 import { filterFormSchema, filterSchema } from '@/model';
 import { FormProvider } from 'react-hook-form';
 import { Title } from '../ui/title';
@@ -17,7 +17,6 @@ export const FilterCatalog = ({ className }: Props) => {
         (data: filterFormSchema) => { },
         () => { },
     );
-    useTrySetCategory()
     const { categories } = useCategory()
 
     return (
@@ -41,12 +40,7 @@ export const FilterCatalog = ({ className }: Props) => {
                     </div>
 
                     <Search name="name" />
-                    <MultipleSelect
-                        icon={<LogoIcon />}
-                        title="Тэги"
-                        options={[]}
-                        name="tags"
-                    />
+                    <SetTags name='' />
                     <Select
                         icon={<LogoIcon />}
                         title="Категория"

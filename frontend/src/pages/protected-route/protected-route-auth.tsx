@@ -1,5 +1,6 @@
 import React from 'react'
 import { NeedAuth } from '@/pages'
+import { useUser } from '@/lib/hook'
 
 interface Props {
     children: React.ReactNode
@@ -7,7 +8,9 @@ interface Props {
 
 
 export const ProtectedRouteAuth: React.FC<Props> = ({ children }: Props) => {
-    if (false) {
+    const { user } = useUser()
+
+    if (!user) {
         return <NeedAuth />
     }
 

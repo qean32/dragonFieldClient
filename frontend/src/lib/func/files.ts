@@ -2,8 +2,15 @@ import { FileValue } from "@/model";
 import { FileUploadInput } from "../../../bindings/dragonfieldclient/pkg/service";
 import { blobFile } from "./blob-file";
 
-export const isFileUploadInput = (v: unknown): v is FileUploadInput =>
-    !!v && typeof v === "object" && "filename" in v && "mimeType" in v;
+export const isFileUploadInput = (v: unknown): v is FileUploadInput => {
+    if (!v || typeof v !== "object") return false;
+    const o = v as Record<string, unknown>;
+    return (
+        typeof o.filename === "string" &&
+        typeof o.mimeType === "string" &&
+        (typeof o.content === "string" || o.content === null)
+    );
+};
 
 export const isDataUrl = (s: string): boolean => s.startsWith("data:");
 
@@ -16,8 +23,34 @@ export const fileToUploadInput = async (file: File): Promise<FileUploadInput> =>
     return { filename: file.name, mimeType: file.type, content: base64 };
 };
 
-export const toUploadInput = async (v: FileValue): Promise<FileUploadInput> =>
-    isFileUploadInput(v) ? v : fileToUploadInput(v);
+export const toUploadInput = async (v: FileValue): Promise<FileUploadInput> => {
+    if (v instanceof File) {
+        return fileToUploadInput(v);
+    }
+
+    if (isFileUploadInput(v)) {
+        if (v.content) {
+            return v;
+        }
+
+        if (isUrlLike(v.filename)) {
+            try {
+                const res = await fetch(v.filename);
+                const blob = await res.blob();
+                const dataUrl = await blobFile(new File([blob], v.filename));
+                const base64 = dataUrl.split(",", 2)[1] ?? "";
+                return { filename: v.filename, mimeType: v.mimeType, content: base64 };
+            } catch (e) {
+                console.error("Failed to fetch remote image for upload:", e);
+                return v;
+            }
+        }
+
+        return v;
+    }
+
+    return v;
+};
 
 export const fileValueToPreview = (v: FileValue | null | undefined): string | null => {
     if (!v) return null;

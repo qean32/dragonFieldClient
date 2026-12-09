@@ -1,5 +1,6 @@
 import z from "zod";
 import { FileUploadInput } from "../../../bindings/dragonfieldclient/pkg/service";
+import { description, name, subtitle, tags } from "./core";
 
 export type FileValue = File | FileUploadInput;
 
@@ -18,17 +19,24 @@ export const cardSchema = z.object({
     categoryId: z.number().int().positive(),
     subCategoryId: z.number().int().positive(),
 
-    name: z.string().min(1).max(255),
-    subtitle: z.string().max(255).default(""),
-    description: z.string().default(""),
+    name: name,
+    subtitle: subtitle,
+    description: description,
 
     label: fileValueSchema.nullable(),
     gallery: z.array(fileValueSchema).nullable(),
 
-    tagIds: z.array(z.number().int().positive()).nullable().default([]),
-    relatedIds: z.array(z.number().int().positive()).nullable().default([]),
+    tagIds: tags,
+    relatedIds: tags,
 
-    attributes: z.record(z.string(), z.unknown()).nullable().default(null),
+    attributes: z.string().default("{}")
+});
+
+export const commentSchema = z.object({
+    cardId: z.number().int().positive(),
+    message: z.string().min(1),
+    files: z.array(fileValueSchema).nullable().default([]),
 });
 
 export type cardFormSchema = z.infer<typeof cardSchema>;
+export type commentFormSchema = z.infer<typeof commentSchema>;

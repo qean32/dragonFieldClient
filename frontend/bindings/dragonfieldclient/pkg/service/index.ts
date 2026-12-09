@@ -21,6 +21,7 @@ export type {
     CardListResult,
     CategoryListResult,
     CreateCardInput,
+    CreateCommentInput,
     FileUploadInput,
     TagListResult,
     UpdateCardInput,

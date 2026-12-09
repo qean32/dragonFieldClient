@@ -22,9 +22,7 @@ func cardToModel(c *card.Card) model.Card {
 		Description:   c.GetDescription(),
 		Label:         c.GetLabel(),
 		Gallery:       c.GetGallery(),
-	}
-	if attrs := c.GetAttributes(); attrs != nil {
-		out.Attributes = attrs.AsMap()
+		Attributes:    c.GetAttributes(),
 	}
 	if ts := c.GetCreatedAt(); ts != nil {
 		out.CreatedAt = ts.AsTime()
@@ -34,15 +32,15 @@ func cardToModel(c *card.Card) model.Card {
 	}
 	if cat := c.GetCategory(); cat != nil {
 		m := categoryToModel(cat)
-		out.Category = m
+		out.Category = &m
 	}
 	if sub := c.GetSubCategory(); sub != nil {
 		m := subCategoryToModel(sub)
-		out.SubCategory = m
+		out.SubCategory = &m
 	}
 	if author := c.GetAuthor(); author != nil {
-		m := userToModel(author)
-		out.Author = m
+		m := publicUserToModel(author)
+		out.Author = &m
 	}
 	if tags := c.GetTags(); len(tags) > 0 {
 		out.Tags = make([]model.Tag, 0, len(tags))
@@ -55,6 +53,30 @@ func cardToModel(c *card.Card) model.Card {
 		for _, r := range related {
 			out.Related = append(out.Related, cardToModel(r))
 		}
+	}
+	if comments := c.GetComments(); len(comments) > 0 {
+		out.Comments = make([]model.Comment, 0, len(comments))
+		for _, cm := range comments {
+			out.Comments = append(out.Comments, commentToModel(cm))
+		}
+	}
+	return out
+}
+
+func commentToModel(c *card.Comment) model.Comment {
+	if c == nil {
+		return model.Comment{}
+	}
+	out := model.Comment{
+		IdType:   model.IdType{Id: int(c.GetId())},
+		CardId:   int(c.GetCardId()),
+		AuthorId: int(c.GetAuthorId()),
+		Message:  c.GetMessage(),
+		Files:    c.GetFiles(),
+	}
+	if a := c.GetAuthor(); a != nil {
+		m := publicUserToModel(a)
+		out.Author = &m
 	}
 	return out
 }

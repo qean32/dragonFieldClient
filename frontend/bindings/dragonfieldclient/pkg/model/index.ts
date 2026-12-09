@@ -4,6 +4,7 @@
 export type {
     Card,
     Category,
+    Comment,
     SubCategory,
     Tag,
     User

@@ -17,8 +17,16 @@ export function CreateCard($in: $models.CreateCardInput): $CancellablePromise<mo
     return $Call.ByID(2761002189, $in);
 }
 
+export function CreateComment($in: $models.CreateCommentInput): $CancellablePromise<model$0.Comment> {
+    return $Call.ByID(1949417996, $in);
+}
+
 export function DeleteCard(id: number): $CancellablePromise<void> {
     return $Call.ByID(2296801238, id);
+}
+
+export function DeleteComment(id: number): $CancellablePromise<void> {
+    return $Call.ByID(2068634797, id);
 }
 
 export function GetCard(id: number): $CancellablePromise<model$0.Card> {

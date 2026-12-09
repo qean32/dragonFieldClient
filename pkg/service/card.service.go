@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"google.golang.org/grpc"
-	"google.golang.org/protobuf/types/known/structpb"
 
 	card "dragonfieldclient/gen/api/card"
 	"dragonfieldclient/pkg/client"
@@ -40,11 +39,6 @@ func (s *CardService) CreateCard(in CreateCardInput) (model.Card, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
 	defer cancel()
 
-	attrs, err := structFromMap(in.Attributes)
-	if err != nil {
-		return model.Card{}, toErrDTO(err)
-	}
-
 	label, err := fileFromUpload(in.Label)
 	if err != nil {
 		return model.Card{}, toErrDTO(err)
@@ -64,7 +58,7 @@ func (s *CardService) CreateCard(in CreateCardInput) (model.Card, error) {
 		Gallery:       gallery,
 		TagIds:        in.TagIds,
 		RelatedIds:    in.RelatedIds,
-		Attributes:    attrs,
+		Attributes:    in.Attributes,
 	})
 	if err != nil {
 		return model.Card{}, toErrDTO(err)
@@ -149,12 +143,8 @@ func (s *CardService) UpdateCard(in UpdateCardInput) (model.Card, error) {
 		RelatedIds:    in.RelatedIds,
 	}
 
-	if in.Attributes != nil {
-		attrs, err := structFromMap(in.Attributes)
-		if err != nil {
-			return model.Card{}, toErrDTO(err)
-		}
-		pb.Attributes = attrs
+	if in.Attributes != "" {
+		pb.Attributes = in.Attributes
 	}
 	if in.Label != nil {
 		label, err := fileFromUpload(in.Label)
@@ -189,6 +179,42 @@ func (s *CardService) DeleteCard(id int32) error {
 	return toErrDTO(s.client.DeleteCard(ctx, token, id))
 }
 
+func (s *CardService) CreateComment(in CreateCommentInput) (model.Comment, error) {
+	token, err := s.accessToken()
+	if err != nil {
+		return model.Comment{}, err
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+
+	files, err := filesFromUploads(in.Files)
+	if err != nil {
+		return model.Comment{}, toErrDTO(err)
+	}
+
+	res, err := s.client.CreateComment(ctx, token, &card.CreateCommentRequest{
+		CardId:  in.CardId,
+		Message: in.Message,
+		Files:   files,
+	})
+	if err != nil {
+		return model.Comment{}, toErrDTO(err)
+	}
+	return commentToModel(res), nil
+}
+
+func (s *CardService) DeleteComment(id int32) error {
+	token, err := s.accessToken()
+	if err != nil {
+		return err
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
+	defer cancel()
+	return toErrDTO(s.client.DeleteComment(ctx, token, id))
+}
+
 type FileUploadInput struct {
 	Filename string `json:"filename"`
 	MimeType string `json:"mimeType"`
@@ -205,7 +231,7 @@ type CreateCardInput struct {
 	Gallery       []FileUploadInput `json:"gallery"`
 	TagIds        []int32           `json:"tagIds"`
 	RelatedIds    []int32           `json:"relatedIds"`
-	Attributes    map[string]any    `json:"attributes"`
+	Attributes    string            `json:"attributes"`
 }
 
 type UpdateCardInput struct {
@@ -219,14 +245,13 @@ type UpdateCardInput struct {
 	Gallery       []FileUploadInput `json:"gallery"`
 	TagIds        []int32           `json:"tagIds"`
 	RelatedIds    []int32           `json:"relatedIds"`
-	Attributes    map[string]any    `json:"attributes"`
+	Attributes    string            `json:"attributes"`
 }
 
-func structFromMap(m map[string]any) (*structpb.Struct, error) {
-	if m == nil {
-		return nil, nil
-	}
-	return structpb.NewStruct(m)
+type CreateCommentInput struct {
+	CardId  int32             `json:"cardId"`
+	Message string            `json:"message"`
+	Files   []FileUploadInput `json:"files"`
 }
 
 func fileFromUpload(f *FileUploadInput) (*card.FileUpload, error) {

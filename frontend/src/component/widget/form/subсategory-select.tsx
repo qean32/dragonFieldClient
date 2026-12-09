@@ -11,7 +11,7 @@ export function SubCategorySelect({ }: Props) {
     const { watch, setValue, getValues } = useFormContext();
 
     const categoryId = watch("categoryId");
-    const subCategory = watch("subCategory");
+    const subCategoryId = watch("subCategoryId");
 
     const subCategories = useMemo(() => {
         if (!categories || categoryId == null) return [];
@@ -19,13 +19,12 @@ export function SubCategorySelect({ }: Props) {
         return cat?.subCategories ?? [];
     }, [categories, categoryId]);
 
-    console.log(categoryId, subCategories)
     useEffect(() => {
-        const currentSub = getValues("subCategory");
+        const currentSub = getValues("subCategoryId");
 
         if (categoryId == null) {
             if (currentSub != null) {
-                setValue("subCategory", undefined, {
+                setValue("subCategoryId", undefined, {
                     shouldValidate: true,
                     shouldDirty: true,
                 });
@@ -37,7 +36,7 @@ export function SubCategorySelect({ }: Props) {
             currentSub != null &&
             !subCategories.some((s) => Number(s.id) === Number(currentSub))
         ) {
-            setValue("subCategory", undefined, {
+            setValue("subCategoryId", undefined, {
                 shouldValidate: true,
                 shouldDirty: true,
             });
@@ -45,9 +44,9 @@ export function SubCategorySelect({ }: Props) {
     }, [categoryId, subCategories, setValue, getValues]);
 
     const subCategoryValue =
-        subCategory == null || subCategory === ''
+        subCategoryId == null || subCategoryId === ''
             ? undefined
-            : String(subCategory);
+            : String(subCategoryId);
 
     return (
         <Select

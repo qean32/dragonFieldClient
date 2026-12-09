@@ -104,7 +104,7 @@ export const MultipleSelect = ({
                     'flex w-full min-w-0 items-center justify-between gap-2',
                     'rounded-xl border border-transparent bg-dark-primary px-3 py-2.5 sm:px-4 sm:py-3',
                     'cursor-pointer transition-colors',
-                    isActive && 'outline-dragon outline',
+                    // isActive && 'outline-dragon outline',
                 )}
             >
                 <span className={cn('truncate text-sm font-medium', isActive && 'text-dragon')}>

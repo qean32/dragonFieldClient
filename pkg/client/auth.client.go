@@ -9,11 +9,11 @@ import (
 )
 
 type AuthClient struct {
-	cc auth.UserServiceClient
+	cc auth.AuthServiceClient
 }
 
 func NewAuthClient(conn *grpc.ClientConn) *AuthClient {
-	return &AuthClient{cc: auth.NewUserServiceClient(conn)}
+	return &AuthClient{cc: auth.NewAuthServiceClient(conn)}
 }
 
 func (c *AuthClient) Registration(ctx context.Context, name, email, password string) (*auth.AuthResponse, error) {

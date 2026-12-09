@@ -1,7 +1,8 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Title } from '@/component/ui/title';
 import { nameProject, slogan } from '@/config';
+import { Button } from '@/component/ui';
 
 const BANNER_BG =
     'https://raw.githubusercontent.com/qean32/RebornPhoenix/refs/heads/main/public/img/carousel-item-4.jpg';
@@ -9,8 +10,6 @@ const BANNER_BG =
 interface Props { }
 
 export const MainBanner: React.FC<Props> = () => {
-    const navigate = useNavigate();
-
     return (
         <section className="relative isolate overflow-hidden bg-darkness">
             <div
@@ -34,25 +33,21 @@ export const MainBanner: React.FC<Props> = () => {
                 <Title as="h1" size="xl" className="mt-4 max-w-3xl font-bold tracking-tight text-platinum">
                     {slogan}
                 </Title>
-                <p className="mt-5 max-w-xl text-lg text-text-secondary">
+                <p className="mt-5 max-w-xl text-lg text-text-secondary text-sm">
                     Каталог персонажей, существ, карт, механик и предметов.
                     Собирайте кампании, делитесь идеями и находите соавторов.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
-                    <button
-                        type="button"
-                        onClick={() => navigate('/catalog')}
-                        className="rounded-xl bg-dragon px-6 py-3 text-sm font-semibold text-dragon-text-primary transition-colors hover:bg-dragon-hover"
-                    >
-                        Открыть каталог
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => navigate('/register')}
-                        className="rounded-xl border border-border-hover px-6 py-3 text-sm font-semibold text-text-primary transition-colors hover:border-dragon-magic hover:text-dragon-hover"
-                    >
-                        Стать автором
-                    </button>
+                    <Link to={"/catalog"}>
+                        <Button>
+                            Открыть каталог
+                        </Button>
+                    </Link>
+                    <Link to={"/auth"}>
+                        <Button variant='secondary'>
+                            Стать автором
+                        </Button>
+                    </Link>
                 </div>
                 <div className="mt-10 flex flex-wrap gap-x-8 gap-y-2 text-sm text-text-secondary">
                     <span><b className="text-text-primary">9 639</b> работ</span>

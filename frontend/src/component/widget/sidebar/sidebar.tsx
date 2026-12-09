@@ -4,6 +4,7 @@ import { SidebarItem } from './sidebar-item';
 import { ArrowIcon, BookIcon, CommunityIcon, ForgeIcon, HomeIcon, LogoIcon } from '@/assets/icon';
 import { useBack } from '@/lib/hook';
 import { ProfileAvatar } from '@/component/ui/profile/profile-avatar';
+import { ViewAdmin } from '@/component/core/protected';
 
 interface Props {
     className?: string;
@@ -48,7 +49,7 @@ export const Sidebar = ({ className }: Props) => {
                 />
                 <SidebarItem
                     icon={<ForgeIcon />}
-                    label="ПОльзователи"
+                    label="Сообщество"
                     onClick={() => navigate('/users')}
                     active={isActive('/users')}
                 />
@@ -61,31 +62,14 @@ export const Sidebar = ({ className }: Props) => {
 
                 -
 
-                <SidebarItem
-                    icon={<CommunityIcon />}
-                    label="auth"
-                    onClick={() => navigate('/auth')}
-                    active={isActive('/auth')}
-                />
-                <SidebarItem
-                    icon={<CommunityIcon />}
-                    label="categories"
-                    onClick={() => navigate('/categories')}
-                    active={isActive('/categories')}
-                />
-                <SidebarItem
-                    icon={<CommunityIcon />}
-                    label="change-psw"
-                    onClick={() => navigate('/change-psw')}
-                    active={isActive('/change-psw')}
-                />
-                -
-                <SidebarItem
-                    icon={<CommunityIcon />}
-                    label="categories"
-                    onClick={() => navigate('/categories')}
-                    active={isActive('/categories')}
-                />
+                <ViewAdmin>
+                    <SidebarItem
+                        icon={<CommunityIcon />}
+                        label="categories"
+                        onClick={() => navigate('/categories')}
+                        active={isActive('/categories')}
+                    />
+                </ViewAdmin>
             </nav>
 
             <div className="flex shrink-0 flex-col items-center gap-2">

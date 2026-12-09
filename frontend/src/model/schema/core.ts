@@ -11,9 +11,7 @@ export const password = z
 
 export const email = z.email({ message: "Не валидная почта" });
 
-export const tags = z
-    .array(z.string().min(1, { message: "Тег не может быть пустым" }))
-    .default([]);
+export const tags = z.array(z.number().int().positive()).nullable().default([])
 
 export const name = z
     .string({
@@ -35,8 +33,6 @@ export const description = z
     .optional()
     .default("");
 
-export const attributes = z.record(z.string(), z.unknown()).default({});
-
 export const confirmPassword = (
     { confirmPassword, password }: { confirmPassword: string; password: string },
     ctx: z.RefinementCtx,
@@ -49,12 +45,3 @@ export const confirmPassword = (
         });
     }
 };
-
-export const labelFile = z
-    .instanceof(File)
-    .nullable()
-    .refine((f) => !f || f.type.startsWith("image/"), "label must be an image");
-
-export const galleryFiles = z
-    .array(z.instanceof(File).refine((f) => f.type.startsWith("image/"), "gallery items must be images"))
-    .nullable();

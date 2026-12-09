@@ -6,10 +6,10 @@ export interface Card {
     "categoryId": number;
     "subCategoryId": number;
     "authorId": number;
-    "attributes": { [_ in string]?: any } | null;
-    "category"?: Category;
-    "subCategory"?: SubCategory;
-    "author"?: User;
+    "attributes": string;
+    "category"?: Category | null;
+    "subCategory"?: SubCategory | null;
+    "author"?: User | null;
     "name": string;
     "subtitle": string;
     "description": string;
@@ -17,6 +17,7 @@ export interface Card {
     "gallery": string[] | null;
     "tags": Tag[] | null;
     "related"?: Card[] | null;
+    "comments"?: Comment[] | null;
     "createdAt": string;
     "updatedAt": string;
 }
@@ -27,11 +28,23 @@ export interface Category {
     "subCategories"?: SubCategory[] | null;
 }
 
+export interface Comment {
+    "id": number;
+    "authorId": number;
+    "cardId": number;
+    "author"?: User | null;
+    "card"?: Card | null;
+    "message": string;
+    "files": string[] | null;
+    "createdAt": string;
+    "updatedAt": string;
+}
+
 export interface SubCategory {
     "id": number;
     "name": string;
     "categoryId": number;
-    "category"?: Category;
+    "category"?: Category | null;
 }
 
 export interface Tag {

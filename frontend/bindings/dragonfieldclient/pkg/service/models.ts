@@ -30,7 +30,13 @@ export interface CreateCardInput {
     "gallery": FileUploadInput[] | null;
     "tagIds": number[] | null;
     "relatedIds": number[] | null;
-    "attributes": { [_ in string]?: any } | null;
+    "attributes": string;
+}
+
+export interface CreateCommentInput {
+    "cardId": number;
+    "message": string;
+    "files": FileUploadInput[] | null;
 }
 
 export interface FileUploadInput {
@@ -54,7 +60,7 @@ export interface UpdateCardInput {
     "gallery": FileUploadInput[] | null;
     "tagIds": number[] | null;
     "relatedIds": number[] | null;
-    "attributes": { [_ in string]?: any } | null;
+    "attributes": string;
 }
 
 export interface UserListResult {

@@ -3,7 +3,7 @@ import {
     CropImgInput,
     FormSectionTitle,
     GalleryInput,
-    MultipleSelect,
+    SetTags,
     TextArea,
     TextInput,
 } from '@/component/ui';
@@ -11,7 +11,6 @@ import { useMyForm } from '@/lib/hook';
 import { cardFormSchema, cardSchema } from '@/model';
 import { FormProvider } from 'react-hook-form';
 import { cn, toUploadInput } from '@/lib/func';
-import { LogoIcon } from '@/assets/icon';
 import { cardService } from "@/service";
 import { handleRequest, toast_ } from "@/lib/func";
 import { useNavigate } from "react-router-dom";
@@ -38,7 +37,6 @@ export const CardForm = ({
     const { form, submitHandler } = useMyForm<cardFormSchema>(
         cardSchema,
         async (data: cardFormSchema) => {
-            console.log(data)
             if (mode === modeEnum.update) {
                 handleRequest<cardFormSchema, Card>({
                     callback: () => {
@@ -63,7 +61,7 @@ export const CardForm = ({
                             gallery,
                             tagIds: d.tagIds ?? [],
                             relatedIds: d.relatedIds ?? [],
-                            attributes: d.attributes ?? undefined,
+                            attributes: d.attributes ?? "",
                         });
                     },
                 });
@@ -100,12 +98,7 @@ export const CardForm = ({
                                 <TextInput name="name" title="Наименование" placeholder="..." />
                                 <TextInput name="subtitle" title="Пол заголовок" placeholder="..." />
                             </div>
-                            <MultipleSelect
-                                name="tags"
-                                options={[]}
-                                icon={<LogoIcon />}
-                                title="Теги"
-                            />
+                            <SetTags name='tagIds' />
                             <SubCategorySelect />
                         </div>
                     </div>

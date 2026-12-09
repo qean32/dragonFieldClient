@@ -34,7 +34,7 @@ export interface UpdateCardInput {
     gallery?: FileUploadInput[] | null;
     tagIds?: number[];
     relatedIds?: number[];
-    attributes?: Record<string, unknown>;
+    attributes?: string;
 }
 
 export class CardService {
@@ -54,7 +54,7 @@ export class CardService {
             gallery,
             tagIds: data.tagIds ?? [],
             relatedIds: data.relatedIds ?? [],
-            attributes: data.attributes ?? {},
+            attributes: data.attributes ?? "",
         });
     }
 
@@ -89,7 +89,7 @@ export class CardService {
             gallery: req.gallery ?? [],
             tagIds: req.tagIds ?? [],
             relatedIds: req.relatedIds ?? [],
-            attributes: req.attributes ?? null,
+            attributes: req.attributes ?? "",
         });
     }
 

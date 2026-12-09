@@ -1,5 +1,6 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Title } from '@/component/ui/title';
+import { HiddenButton } from '@/component/ui';
 
 const AUTHORS = [
     { id: 1, name: 'Элара Вейн', role: 'Архитектор миров', works: 42, quote: 'Мир начинается с одной карты и одного вопроса: «а что за горизонтом?»' },
@@ -9,8 +10,6 @@ const AUTHORS = [
 ];
 
 export const FeaturedAuthors = () => {
-    const navigate = useNavigate();
-
     return (
         <section className="flex w-full justify-center bg-darkness py-20">
             <div className="w-8/12">
@@ -23,13 +22,11 @@ export const FeaturedAuthors = () => {
                             Присоединяйтесь к сообществу — или найдите соавтора
                         </p>
                     </div>
-                    <button
-                        type="button"
-                        onClick={() => navigate('/authors')}
-                        className="text-sm font-medium text-text-secondary transition-colors hover:text-dragon-hover"
-                    >
-                        Все авторы →
-                    </button>
+                    <Link to={"/community"}>
+                        <HiddenButton>
+                            Все авторы →
+                        </HiddenButton>
+                    </Link>
                 </div>
 
                 <div className="mt-8 grid gap-4 sm:grid-cols-2">

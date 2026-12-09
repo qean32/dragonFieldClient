@@ -1,6 +1,6 @@
-import { CategoriesProvider, UserProvider } from "@/store";
+import { CategoriesProvider, TagsProvider, UserProvider } from "@/store";
 import { ModalProvider } from "@/store/modal";
-import React from "react"
+import React from "react";
 import { Toaster } from 'react-hot-toast';
 
 export const Root: React.FC<{ children: React.ReactNode }> = ({ children }: { children: React.ReactNode }) => {
@@ -10,7 +10,9 @@ export const Root: React.FC<{ children: React.ReactNode }> = ({ children }: { ch
             <ModalProvider>
                 <UserProvider>
                     <CategoriesProvider>
-                        {children}
+                        <TagsProvider>
+                            {children}
+                        </TagsProvider>
                     </CategoriesProvider>
                 </UserProvider>
                 <Toaster />

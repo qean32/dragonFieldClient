@@ -9,28 +9,41 @@ interface Props {
     name: string;
 }
 
-export const TextArea: React.FC<Props> = ({
-    className,
-    title,
-    name,
-}) => {
-    const { formState: { errors }, setValue } = useFormContext();
+export const TextArea: React.FC<Props> = ({ className, title, name }) => {
+    const {
+        formState: { errors },
+        setValue,
+        watch,
+    } = useFormContext();
+
     const textError = errors[name]?.message as string | undefined;
 
     const editorRef = React.useRef<HTMLPreElement>(null);
-    const [code, setCode] = React.useState<string>("");
+
+    const formValue = (watch(name) as string | undefined) ?? '';
+    const [code, setCode] = React.useState<string>(formValue);
+
+    React.useEffect(() => {
+        const editor = editorRef.current;
+        if (!editor) return;
+
+        if (editor.textContent === formValue) return;
+
+        editor.textContent = formValue;
+        setCode(formValue);
+    }, [formValue]);
 
     const handleInput = (e: React.FormEvent<HTMLPreElement>) => {
         const text = e.currentTarget.textContent ?? '';
         setCode(text);
-        setValue(name, text, { shouldValidate: true });
+        setValue(name, text, { shouldValidate: true, shouldDirty: true });
     };
 
     return (
         <div>
             <Title children={title} size='sm' />
             <div className="relative mt-3">
-                {code == "" && (
+                {code === '' && (
                     <p className="pointer-events-none absolute top-1.5 p-4 pt-3 text-sm opacity-20">
                         ...
                     </p>

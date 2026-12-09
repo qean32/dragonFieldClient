@@ -84,7 +84,7 @@ export const Select = ({
                     'flex w-full min-w-0 items-center justify-between gap-2',
                     'rounded-xl border border-transparent bg-dark-primary px-3 py-2.5 sm:px-4 sm:py-3',
                     'cursor-pointer transition-colors',
-                    isChanged && 'outline-dragon outline',
+                    // isChanged && 'outline-dragon outline',
                 )}
             >
                 <span className={cn('truncate text-sm font-medium', isChanged && 'text-dragon')}>

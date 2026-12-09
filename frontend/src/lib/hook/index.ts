@@ -10,6 +10,8 @@ export * from './use-dynamic-pagination'
 export * from './use-user'
 export * from './use-get-request'
 export * from './use-category'
+export * from './use-tag'
 
 export * from './try-set-category'
 export * from './try-set-user'
+export * from './try-set-tag'

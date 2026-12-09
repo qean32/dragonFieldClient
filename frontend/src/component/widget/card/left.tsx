@@ -16,7 +16,7 @@ export const Left = ({
 }: Props) => {
     return (
         <div className={cn('flex flex-col gap-4', className)}>
-            <ImageGallery images={card.gallery ?? []} />
+            <ImageGallery images={[card.label, ...(card.gallery ?? [])]} />
 
             <div className="flex flex-wrap gap-3">
                 <Button variant="secondary">
