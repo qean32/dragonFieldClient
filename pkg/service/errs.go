@@ -14,7 +14,7 @@ func (e *errDTO) Error() string {
 	return e.Code + ": " + e.Message
 }
 
-func toErrDTO(err error) *errDTO {
+func toErrDTO(err error) error {
 	if err == nil {
 		return nil
 	}

@@ -37,8 +37,8 @@ func (c *AuthClient) Refresh(ctx context.Context, refreshToken string) (*auth.Au
 	})
 }
 
-func (c *AuthClient) Logout(ctx context.Context, refreshToken string) error {
-	_, err := c.cc.Logout(ctx, &auth.LogoutRequest{
+func (c *AuthClient) Logout(ctx context.Context, token, refreshToken string) error {
+	_, err := c.cc.Logout(WithAuth(ctx, token), &auth.LogoutRequest{
 		RefreshToken: refreshToken,
 	})
 	return err

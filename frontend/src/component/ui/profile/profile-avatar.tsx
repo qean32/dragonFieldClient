@@ -41,8 +41,7 @@ export const ProfileAvatar = ({
                 CONTAINER_SIZE[size],
                 className,
             )}
-            // @ts-ignore
-            to={user ? `/profile/${user.user_id}` : "/auth"}
+            to={user ? `/profile/${user.id}` : "/auth"}
         >
             <span
                 className={cn(
