@@ -31,6 +31,7 @@ export const ProfileAvatar = ({
     className,
 }: Props) => {
     const { user } = useUser()
+    console.log(user)
     const initial = user?.name?.trim().charAt(0).toUpperCase() || '?';
 
     return (

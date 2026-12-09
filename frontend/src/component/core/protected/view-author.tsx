@@ -15,7 +15,8 @@ export const ViewAuthor: React.FC<Props> = ({ children, payload_id, reverse = fa
         return
     }
 
-    if (reverse && payload_id != user.id) {
+    // @ts-ignore
+    if (reverse && payload_id != user?.user_id) {
         return (
             <>
                 {children}
@@ -23,7 +24,8 @@ export const ViewAuthor: React.FC<Props> = ({ children, payload_id, reverse = fa
         )
     }
 
-    if (user && payload_id == user.id) {
+    // @ts-ignore
+    if (user && payload_id == user?.user_id) {
         return (
             <>
                 {children}

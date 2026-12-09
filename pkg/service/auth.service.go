@@ -69,7 +69,6 @@ func (s *AuthService) Refresh() (AuthResult, error) {
 func (s *AuthService) Logout() error {
 	refresh, err := s.tokens.LoadRefresh()
 	if err != nil {
-		// refresh уже нет — всё равно чистим и выходим без ошибки
 		_ = s.tokens.Delete()
 		return toErrDTO(err)
 	}
@@ -78,7 +77,6 @@ func (s *AuthService) Logout() error {
 	defer cancel()
 
 	err = s.client.Logout(ctx, refresh)
-	// чистим локально в любом случае: даже если сервер не ответил, локальный logout должен произойти
 	if delErr := s.tokens.Delete(); delErr != nil {
 		return toErrDTO(fmt.Errorf("logout: %v; delete tokens: %w", err, delErr))
 	}

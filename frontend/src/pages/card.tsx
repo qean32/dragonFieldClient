@@ -25,6 +25,7 @@ export const Card = ({ }: Props) => {
     if (!card) {
         return
     }
+    console.log(card)
 
     return (
         <Layout

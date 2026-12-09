@@ -26,7 +26,7 @@ export interface AuthResult {
 
 export class AuthService {
     async registration(data: registrationFormSchema): Promise<AuthResult> {
-        return Registration(data.email, data.email, data.password);
+        return Registration(data.name, data.email, data.password);
     }
 
     async auth(data: authFormSchema): Promise<AuthResult> {

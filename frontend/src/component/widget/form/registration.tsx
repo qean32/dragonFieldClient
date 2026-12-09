@@ -32,15 +32,14 @@ export const RegistrationForm = ({ onSwitch }: Props) => {
                 })
             },
             () => { },
-            { confirmPassword: "zxczxc123", email: "zxc@zxc.zxc", password: "zxczxc123" }
         );
 
     return (
         <FormProvider {...form}>
             <form onSubmit={submitHandler} noValidate className="flex flex-1 flex-col gap-2">
                 <TextInput name="email" type="email" title="Почта" autoComplete="email" maxLength={64} />
+                <TextInput name="name" type="text" title="Никнейм" autoComplete="name" maxLength={64} />
                 <TextInput name="password" type="password" title="Пароль" autoComplete="new-password" />
-                <TextInput name="confirmPassword" type="password" title="Повторите пароль" autoComplete="new-password" />
 
                 <Checkbox
                     name="terms"
