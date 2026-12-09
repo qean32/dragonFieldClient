@@ -1,6 +1,7 @@
 import { Card as CardItem, GalleryCard, Slider } from '@/component/ui';
 import { Layout } from '@/component/core';
 import { Credits, Description, Header, Left, Stats } from '@/component/widget/card/index';
+import { Comments } from '@/component/widget/comment';
 import type { Card as CardModel } from '@/model';
 import { cardService } from '@/service';
 import { useGetRequest } from '@/lib/hook';
@@ -48,6 +49,7 @@ export const Card = ({ }: Props) => {
 
                     <Description description={card.description} />
 
+
                     {card?.gallery && card.gallery.length > 0 && (
                         <Slider title="Галерея">
                             {card.gallery.map((image, index) => (
@@ -71,6 +73,8 @@ export const Card = ({ }: Props) => {
                     {card.author && (
                         <Credits author={card.author} />
                     )}
+
+                    <Comments cardId={card.id} initialComments={card.comments ?? undefined} />
                 </div>
             </div>
         </Layout>

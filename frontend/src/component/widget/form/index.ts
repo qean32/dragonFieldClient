@@ -1,6 +1,7 @@
 export * from "./auth"
 export * from "./registration"
 export * from './card';
+export * from './comment';
 export * from './tag';
 export * from './reset-password';
 export * from './change-password';

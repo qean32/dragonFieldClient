@@ -1,5 +1,7 @@
 import {
     CreateCard,
+    CreateComment,
+    DeleteComment,
     GetCard,
     GetCards,
     UpdateCard,
@@ -7,10 +9,11 @@ import {
 } from "../../bindings/dragonfieldclient/pkg/service/cardservice";
 import type {
     CardListResult,
+    CreateCommentInput,
     UpdateCardInput,
 } from "../../bindings/dragonfieldclient/pkg/service/index";
-import type { Card } from "../../bindings/dragonfieldclient/pkg/model/models";
-import { cardFormSchema } from "@/model";
+import type { Card, Comment } from "../../bindings/dragonfieldclient/pkg/model/models";
+import { cardFormSchema, commentFormSchema } from "@/model";
 import { toUploadInput } from "@/lib/func";
 
 export interface CardFilters {
@@ -85,6 +88,25 @@ export class CardService {
             throw new Error("delete: id is required");
         }
         await DeleteCard(id);
+    }
+
+    async createComment(data: commentFormSchema): Promise<Comment> {
+        const files = data.files
+            ? await Promise.all(data.files.map(toUploadInput))
+            : null;
+
+        return CreateComment({
+            cardId: data.cardId,
+            message: data.message,
+            files,
+        } as CreateCommentInput);
+    }
+
+    async deleteComment(id: number): Promise<void> {
+        if (!id) {
+            throw new Error("deleteComment: id is required");
+        }
+        await DeleteComment(id);
     }
 }
 
