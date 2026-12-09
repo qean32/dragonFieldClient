@@ -243,6 +243,7 @@ type UpdateCardInput struct {
 	Description   *string           `json:"description"`
 	Label         *FileUploadInput  `json:"label"`
 	Gallery       []FileUploadInput `json:"gallery"`
+	GalleryUrls   []string          `json:"galleryUrls"`
 	TagIds        []int32           `json:"tagIds"`
 	RelatedIds    []int32           `json:"relatedIds"`
 	Attributes    string            `json:"attributes"`

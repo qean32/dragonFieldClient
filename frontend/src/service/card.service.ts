@@ -7,7 +7,7 @@ import {
 } from "../../bindings/dragonfieldclient/pkg/service/cardservice";
 import type {
     CardListResult,
-    FileUploadInput,
+    UpdateCardInput,
 } from "../../bindings/dragonfieldclient/pkg/service/index";
 import type { Card } from "../../bindings/dragonfieldclient/pkg/model/models";
 import { cardFormSchema } from "@/model";
@@ -21,20 +21,6 @@ export interface CardFilters {
     authorId?: number | null;
     search?: string | null;
     tagIds?: number[];
-}
-
-export interface UpdateCardInput {
-    id: number;
-    categoryId?: number;
-    subCategoryId?: number;
-    name?: string;
-    subtitle?: string;
-    description?: string;
-    label?: FileUploadInput | null;
-    gallery?: FileUploadInput[] | null;
-    tagIds?: number[];
-    relatedIds?: number[];
-    attributes?: string;
 }
 
 export class CardService {
@@ -87,6 +73,7 @@ export class CardService {
             description: req.description ?? null,
             label: req.label ?? null,
             gallery: req.gallery ?? [],
+            galleryUrls: req.galleryUrls ?? [],
             tagIds: req.tagIds ?? [],
             relatedIds: req.relatedIds ?? [],
             attributes: req.attributes ?? "",

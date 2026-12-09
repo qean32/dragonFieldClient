@@ -45,9 +45,15 @@ export const CardForm = ({
                     },
                     data,
                     fetch: async (d) => {
-                        const label = d.label ? await toUploadInput(d.label) : null;
-                        const gallery = d.gallery
-                            ? await Promise.all(d.gallery.map(toUploadInput))
+                        const label = d.label instanceof File ? await toUploadInput(d.label) : null;
+
+                        const galleryFiles = (d.gallery ?? []).filter((v): v is File => v instanceof File);
+                        const galleryUrls = (d.gallery ?? [])
+                            .map((v) => (v instanceof File ? null : v.filename))
+                            .filter((v): v is string => !!v);
+
+                        const gallery = galleryFiles.length
+                            ? await Promise.all(galleryFiles.map(toUploadInput))
                             : null;
 
                         return cardService.update({
@@ -59,6 +65,7 @@ export const CardForm = ({
                             description: d.description,
                             label,
                             gallery,
+                            galleryUrls,
                             tagIds: d.tagIds ?? [],
                             relatedIds: d.relatedIds ?? [],
                             attributes: d.attributes ?? "",

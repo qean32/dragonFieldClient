@@ -58,6 +58,7 @@ export interface UpdateCardInput {
     "description": string | null;
     "label": FileUploadInput | null;
     "gallery": FileUploadInput[] | null;
+    "galleryUrls": string[] | null;
     "tagIds": number[] | null;
     "relatedIds": number[] | null;
     "attributes": string;
