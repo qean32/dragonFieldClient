@@ -10,13 +10,13 @@ import {
 import { useMyForm } from '@/lib/hook';
 import { cardFormSchema, cardSchema } from '@/model';
 import { FormProvider } from 'react-hook-form';
-import { cn, toUploadInput } from '@/lib/func';
 import { cardService } from "@/service";
 import { handleRequest, toast_ } from "@/lib/func";
 import { useNavigate } from "react-router-dom";
 import type { Card } from "@/model";
 import { modeEnum } from '@/pages';
 import { SubCategorySelect } from './subсategory-select';
+import { cn, toUploadInput, isFileUploadInput } from '@/lib/func';
 
 interface Props {
     defaultValues?: Partial<cardFormSchema>;
@@ -47,14 +47,18 @@ export const CardForm = ({
                     fetch: async (d) => {
                         const label = d.label instanceof File ? await toUploadInput(d.label) : null;
 
-                        const galleryFiles = (d.gallery ?? []).filter((v): v is File => v instanceof File);
-                        const galleryUrls = (d.gallery ?? [])
-                            .map((v) => (v instanceof File ? null : v.filename))
-                            .filter((v): v is string => !!v);
+                        const newFiles: File[] = [];
+                        const existingUrls: string[] = [];
 
-                        const gallery = galleryFiles.length
-                            ? await Promise.all(galleryFiles.map(toUploadInput))
-                            : null;
+                        (d.gallery ?? []).forEach((v) => {
+                            if (v instanceof File) newFiles.push(v);
+                            else if (isFileUploadInput(v)) existingUrls.push(v.filename);
+                            else if (typeof v === 'string') existingUrls.push(v);
+                        });
+
+                        const uploadedFiles = newFiles.length
+                            ? await Promise.all(newFiles.map(toUploadInput))
+                            : [];
 
                         return cardService.update({
                             id: cardId,
@@ -64,8 +68,8 @@ export const CardForm = ({
                             subtitle: d.subtitle,
                             description: d.description,
                             label,
-                            gallery,
-                            galleryUrls,
+                            gallery: uploadedFiles,
+                            galleryUrls: existingUrls,
                             tagIds: d.tagIds ?? [],
                             relatedIds: d.relatedIds ?? [],
                             attributes: d.attributes ?? "",

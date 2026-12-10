@@ -1,6 +1,6 @@
 import { HiddenButton } from '@/component/ui';
 import { Title } from '@/component/ui/title';
-import { cn, handleRequest } from '@/lib/func';
+import { cn, handleRequest, toast_ } from '@/lib/func';
 import type { User } from '@/model';
 import { ProfileStats } from './profile-stats';
 import { ViewAuthor } from '@/component/core/protected';
@@ -60,6 +60,11 @@ export const ProfileHeader = ({ user, className, stats }: Props) => {
                                 fetch: authService.logout,
                                 callback: () => {
                                     clear()
+                                    toast_("Вы покинули нас")
+                                },
+                                errcallback: () => {
+                                    clear()
+                                    toast_("Вы покинули нас")
                                 }
                             })}>
                                 Выход

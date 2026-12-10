@@ -1,4 +1,4 @@
-import { Button, GalleryInput, TextArea } from "@/component/ui";
+import { AttachmentInput, Button, TextInput } from "@/component/ui";
 import { cn, toUploadInput } from "@/lib/func";
 import { useMyForm } from "@/lib/hook";
 import { commentFormSchema, commentSchema } from "@/model";
@@ -41,13 +41,18 @@ export const CommentForm = ({
 
     return (
         <FormProvider {...form}>
-            <form onSubmit={submitHandler} className={cn("flex flex-col gap-4", className)} noValidate>
-                <section className="flex flex-col gap-4">
-                    <TextArea name="message" title="Сообщение" />
-                    <GalleryInput name="files" title="Файлы" max={5} accept="*/*" />
-                </section>
+            <form
+                onSubmit={submitHandler}
+                className={cn("flex w-full items-end gap-3", className)}
+                noValidate
+            >
+                <div className="min-w-0 flex-1">
+                    <TextInput name="message" />
+                </div>
 
-                <Button type="submit" variant="secondary">
+                <AttachmentInput name="files" max={5} accept="*/*" />
+
+                <Button type="submit" variant="secondary" className="shrink-0">
                     Отправить комментарий
                 </Button>
             </form>

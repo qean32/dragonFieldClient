@@ -1,5 +1,4 @@
-import { getStaticUrl } from "@/lib/func";
-import { Button } from "@/component/ui";
+import { Button, File } from "@/component/ui";
 import { useUser } from "@/lib/hook";
 import { cardService } from "@/service";
 import { handleRequest, toast_ } from "@/lib/func";
@@ -40,19 +39,10 @@ export const CommentItem = ({ comment, onDelete }: Props) => {
             </div>
 
             {files.length > 0 && (
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 2xl:grid-cols-6">
-                    {files.map((url, idx) => (
-                        <div
-                            key={idx}
-                            className="aspect-4/3 overflow-hidden rounded-lg bg-dark-card"
-                        >
-                            <img
-                                src={getStaticUrl(url)}
-                                alt={`Файл ${idx + 1}`}
-                                className="h-full w-full object-cover"
-                            />
-                        </div>
-                    ))}
+                <div className="flex flex-col gap-2">
+                    {files.map(item => {
+                        return <File url={item} />
+                    })}
                 </div>
             )}
 

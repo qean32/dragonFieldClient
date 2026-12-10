@@ -64,9 +64,7 @@ export class CardService {
     }
 
     async update(req: UpdateCardInput): Promise<Card> {
-        if (!req.id) {
-            throw new Error("update: id is required");
-        }
+        console.log(req.galleryUrls)
         return UpdateCard({
             id: req.id,
             categoryId: req.categoryId ?? null,

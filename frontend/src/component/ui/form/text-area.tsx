@@ -26,22 +26,37 @@ export const TextArea: React.FC<Props> = ({ className, title, name }) => {
     React.useEffect(() => {
         const editor = editorRef.current;
         if (!editor) return;
-
-        if (editor.textContent === formValue) return;
-
-        editor.textContent = formValue;
+        if (editor.innerText === formValue) return;
+        editor.innerText = formValue;
         setCode(formValue);
     }, [formValue]);
 
-    const handleInput = (e: React.FormEvent<HTMLPreElement>) => {
-        const text = e.currentTarget.textContent ?? '';
+    const syncValue = () => {
+        const editor = editorRef.current;
+        if (!editor) return;
+        const text = editor.innerText ?? '';
         setCode(text);
         setValue(name, text, { shouldValidate: true, shouldDirty: true });
     };
 
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLPreElement>) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            document.execCommand('insertText', false, '\n');
+            syncValue();
+        }
+    };
+
+    const handlePaste = (e: React.ClipboardEvent<HTMLPreElement>) => {
+        e.preventDefault();
+        const text = e.clipboardData.getData('text/plain');
+        document.execCommand('insertText', false, text);
+        syncValue();
+    };
+
     return (
         <div>
-            <Title children={title} size='sm' />
+            <Title children={title} size="sm" />
             <div className="relative mt-3">
                 {code === '' && (
                     <p className="pointer-events-none absolute top-1.5 p-4 pt-3 text-sm opacity-20">
@@ -53,7 +68,9 @@ export const TextArea: React.FC<Props> = ({ className, title, name }) => {
                     ref={editorRef}
                     contentEditable
                     suppressContentEditableWarning
-                    onInput={handleInput}
+                    onInput={syncValue}
+                    onKeyDown={handleKeyDown}
+                    onPaste={handlePaste}
                     style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
                     className={cn(
                         'min-h-50 rounded-md bg-dark p-4 outline-none',

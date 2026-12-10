@@ -8,4 +8,5 @@ export * from './search';
 export * from './text-area';
 export * from './gallery/input-gallery';
 export * from './crop/crop-img-input';
+export * from './attachment-input';
 export * from './form-section-title';

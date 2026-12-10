@@ -141,6 +141,7 @@ func (s *CardService) UpdateCard(in UpdateCardInput) (model.Card, error) {
 		Description:   in.Description,
 		TagIds:        in.TagIds,
 		RelatedIds:    in.RelatedIds,
+        GalleryUrls:   in.GalleryUrls,
 	}
 
 	if in.Attributes != "" {
