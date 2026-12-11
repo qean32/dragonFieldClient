@@ -5,7 +5,7 @@ import (
 
 	"google.golang.org/grpc"
 
-	category "dragonfieldclient/gen/api/category"
+	category "dfclient/gen/api/category"
 )
 
 type CategoryClient struct {

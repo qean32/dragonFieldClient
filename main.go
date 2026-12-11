@@ -8,8 +8,8 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
-	"dragonfieldclient/pkg/client"
-	"dragonfieldclient/pkg/service"
+	"dfclient/pkg/client"
+	"dfclient/pkg/service"
 )
 
 var assets embed.FS

@@ -5,7 +5,7 @@ import (
 
 	"google.golang.org/grpc"
 
-	card "dragonfieldclient/gen/api/card"
+	card "dfclient/gen/api/card"
 )
 
 type CardClient struct {

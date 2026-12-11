@@ -1,4 +1,4 @@
-module dragonfieldclient
+module dfclient
 
 go 1.26.5
 

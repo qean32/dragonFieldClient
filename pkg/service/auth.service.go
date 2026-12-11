@@ -7,9 +7,9 @@ import (
 
 	"google.golang.org/grpc"
 
-	"dragonfieldclient/gen/api/auth"
-	"dragonfieldclient/pkg/client"
-	"dragonfieldclient/pkg/model"
+	"dfclient/gen/api/auth"
+	"dfclient/pkg/client"
+	"dfclient/pkg/model"
 )
 
 type AuthService struct {

@@ -2,9 +2,9 @@ import {
     CreateTag,
     GetTags,
     DeleteTag,
-} from "../../bindings/dragonfieldclient/pkg/service/tagservice";
-import type { Tag } from "../../bindings/dragonfieldclient/pkg/model/models";
-import { TagListResult } from "../../bindings/dragonfieldclient/pkg/service";
+} from "../../bindings/dfclient/pkg/service/tagservice";
+import type { Tag } from "../../bindings/dfclient/pkg/model/models";
+import { TagListResult } from "../../bindings/dfclient/pkg/service";
 
 export class TagService {
     async create(name: string): Promise<Tag> {

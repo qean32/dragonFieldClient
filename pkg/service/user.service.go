@@ -5,9 +5,9 @@ import (
 
 	"google.golang.org/grpc"
 
-	user "dragonfieldclient/gen/api/user"
-	"dragonfieldclient/pkg/client"
-	"dragonfieldclient/pkg/model"
+	user "dfclient/gen/api/user"
+	"dfclient/pkg/client"
+	"dfclient/pkg/model"
 )
 
 type UserService struct {

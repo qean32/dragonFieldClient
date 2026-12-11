@@ -1,11 +1,11 @@
 package service
 
 import (
-	card "dragonfieldclient/gen/api/card"
-	category "dragonfieldclient/gen/api/category"
-	tag "dragonfieldclient/gen/api/tag"
-	user "dragonfieldclient/gen/api/user"
-	"dragonfieldclient/pkg/model"
+	card "dfclient/gen/api/card"
+	category "dfclient/gen/api/category"
+	tag "dfclient/gen/api/tag"
+	user "dfclient/gen/api/user"
+	"dfclient/pkg/model"
 )
 
 func cardToModel(c *card.Card) model.Card {

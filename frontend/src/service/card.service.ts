@@ -6,13 +6,13 @@ import {
     GetCards,
     UpdateCard,
     DeleteCard,
-} from "../../bindings/dragonfieldclient/pkg/service/cardservice";
+} from "../../bindings/dfclient/pkg/service/cardservice";
 import type {
     CardListResult,
     CreateCommentInput,
     UpdateCardInput,
-} from "../../bindings/dragonfieldclient/pkg/service/index";
-import type { Card, Comment } from "../../bindings/dragonfieldclient/pkg/model/models";
+} from "../../bindings/dfclient/pkg/service/index";
+import type { Card, Comment } from "../../bindings/dfclient/pkg/model/models";
 import { cardFormSchema, commentFormSchema } from "@/model";
 import { toUploadInput } from "@/lib/func";
 

@@ -28,9 +28,11 @@ export const MultipleSelect = ({
     defaultValue,
     onChange,
 }: Props) => {
-    const { setValue } = useFormContext();
+    const { setValue, getValues } = useFormContext();
 
-    const [innerValue, setInnerValue] = React.useState<number[]>(defaultValue ?? []);
+    const [innerValue, setInnerValue] = React.useState<number[]>(
+        ((getValues(name) as unknown) as number[] | undefined) ?? defaultValue ?? [],
+    );
     const values = valueProp ?? innerValue;
 
     React.useEffect(() => {

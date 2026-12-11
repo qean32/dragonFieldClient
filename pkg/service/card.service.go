@@ -6,9 +6,9 @@ import (
 
 	"google.golang.org/grpc"
 
-	card "dragonfieldclient/gen/api/card"
-	"dragonfieldclient/pkg/client"
-	"dragonfieldclient/pkg/model"
+	card "dfclient/gen/api/card"
+	"dfclient/pkg/client"
+	"dfclient/pkg/model"
 )
 
 const rpcTimeout = 10 * time.Second
@@ -141,7 +141,7 @@ func (s *CardService) UpdateCard(in UpdateCardInput) (model.Card, error) {
 		Description:   in.Description,
 		TagIds:        in.TagIds,
 		RelatedIds:    in.RelatedIds,
-        GalleryUrls:   in.GalleryUrls,
+		GalleryUrls:   in.GalleryUrls,
 	}
 
 	if in.Attributes != "" {

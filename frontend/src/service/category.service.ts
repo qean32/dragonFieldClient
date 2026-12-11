@@ -4,9 +4,9 @@ import {
     DeleteCategory,
     CreateSubCategory,
     DeleteSubCategory,
-} from "../../bindings/dragonfieldclient/pkg/service/categoryservice";
-import type { Category, SubCategory } from "../../bindings/dragonfieldclient/pkg/model/models";
-import { CategoryListResult } from "../../bindings/dragonfieldclient/pkg/service";
+} from "../../bindings/dfclient/pkg/service/categoryservice";
+import type { Category, SubCategory } from "../../bindings/dfclient/pkg/model/models";
+import { CategoryListResult } from "../../bindings/dfclient/pkg/service";
 
 export class CategoryService {
     async create(name: string): Promise<Category> {

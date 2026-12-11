@@ -1,5 +1,5 @@
 import { FileValue } from "@/model";
-import { FileUploadInput } from "../../../bindings/dragonfieldclient/pkg/service";
+import { FileUploadInput } from "../../../bindings/dfclient/pkg/service";
 import { blobFile } from "./blob-file";
 
 export const isFileUploadInput = (v: unknown): v is FileUploadInput => {
