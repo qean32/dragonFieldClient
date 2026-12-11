@@ -5,6 +5,8 @@ export type {
     Card,
     Category,
     Comment,
+    Stat,
+    StatKit,
     SubCategory,
     Tag,
     User

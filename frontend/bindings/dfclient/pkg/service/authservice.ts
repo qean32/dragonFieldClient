@@ -10,25 +10,25 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 import * as $models from "./models.js";
 
 export function Auth(email: string, password: string): $CancellablePromise<$models.AuthResult> {
-    return $Call.ByID(3873682237, email, password);
+    return $Call.ByID(3832936194, email, password);
 }
 
 export function ChangePassword(newPassword: string): $CancellablePromise<void> {
-    return $Call.ByID(1554928814, newPassword);
+    return $Call.ByID(3161414965, newPassword);
 }
 
 export function Logout(): $CancellablePromise<void> {
-    return $Call.ByID(2057976853);
+    return $Call.ByID(621402362);
 }
 
 export function Refresh(): $CancellablePromise<$models.AuthResult> {
-    return $Call.ByID(1385879686);
+    return $Call.ByID(709795759);
 }
 
 export function Registration(name: string, email: string, password: string): $CancellablePromise<$models.AuthResult> {
-    return $Call.ByID(353246558, name, email, password);
+    return $Call.ByID(1681091141, name, email, password);
 }
 
 export function ResetPassword(email: string): $CancellablePromise<void> {
-    return $Call.ByID(538432783, email);
+    return $Call.ByID(1998459922, email);
 }

@@ -14,21 +14,21 @@ import * as model$0 from "../model/models.js";
 import * as $models from "./models.js";
 
 export function CreateCategory(name: string): $CancellablePromise<model$0.Category> {
-    return $Call.ByID(3718382157, name);
+    return $Call.ByID(2026157254, name);
 }
 
 export function CreateSubCategory(categoryId: number, name: string): $CancellablePromise<model$0.SubCategory> {
-    return $Call.ByID(2528973005, categoryId, name);
+    return $Call.ByID(2723751156, categoryId, name);
 }
 
 export function DeleteCategory(id: number): $CancellablePromise<void> {
-    return $Call.ByID(1482356654, id);
+    return $Call.ByID(3099466065, id);
 }
 
 export function DeleteSubCategory(id: number): $CancellablePromise<void> {
-    return $Call.ByID(2571129356, id);
+    return $Call.ByID(712763489, id);
 }
 
 export function GetCategories(): $CancellablePromise<$models.CategoryListResult> {
-    return $Call.ByID(1492200015);
+    return $Call.ByID(1860907222);
 }

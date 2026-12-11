@@ -6,10 +6,12 @@ export interface Card {
     "categoryId": number;
     "subCategoryId": number;
     "authorId": number;
+    "statKitId"?: number | null;
     "attributes": string;
     "category"?: Category | null;
     "subCategory"?: SubCategory | null;
     "author"?: User | null;
+    "statKit"?: StatKit | null;
     "name": string;
     "subtitle": string;
     "description": string;
@@ -40,6 +42,19 @@ export interface Comment {
     "updatedAt": string;
 }
 
+export interface Stat {
+    "id": number;
+    "name": string;
+    "description": string;
+    "formula": string;
+}
+
+export interface StatKit {
+    "id": number;
+    "name": string;
+    "stats"?: Stat[] | null;
+}
+
 export interface SubCategory {
     "id": number;
     "name": string;
@@ -58,4 +73,6 @@ export interface User {
     "email": string;
     "bio": string;
     "role": string;
+    "createdAt": string;
+    "updatedAt": string;
 }

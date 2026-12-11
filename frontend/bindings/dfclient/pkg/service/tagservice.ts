@@ -13,14 +13,14 @@ import * as model$0 from "../model/models.js";
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
-export function GetUser(id: number): $CancellablePromise<model$0.User> {
-    return $Call.ByID(1720419537, id);
+export function CreateTag(name: string): $CancellablePromise<model$0.Tag> {
+    return $Call.ByID(3109898708, name);
 }
 
-export function GetUsers(skip: number, take: number, search: string | null): $CancellablePromise<$models.UserListResult> {
-    return $Call.ByID(262261510, skip, take, search);
+export function DeleteTag(id: number): $CancellablePromise<void> {
+    return $Call.ByID(2365442913, id);
 }
 
-export function UpdateUser(name: string | null, bio: string | null): $CancellablePromise<model$0.User> {
-    return $Call.ByID(3638499368, name, bio);
+export function GetTags(search: string | null): $CancellablePromise<$models.TagListResult> {
+    return $Call.ByID(3391202669, search);
 }

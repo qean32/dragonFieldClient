@@ -15,13 +15,23 @@ export const fileValueSchema = z.union([
     fileUploadInputSchema,
 ]);
 
+export const statKitIdSchema = z
+    .number()
+    .int()
+    .positive()
+    .nullable()
+    .optional()
+    .transform((v) => v ?? null);
+
 export const cardSchema = z.object({
     categoryId: z.number().int().positive(),
     subCategoryId: z.number().int().positive(),
 
-    name: name,
-    subtitle: subtitle,
-    description: description,
+    statKitId: statKitIdSchema,
+
+    name,
+    subtitle,
+    description,
 
     label: fileValueSchema.nullable(),
     gallery: z.array(fileValueSchema).nullable(),
@@ -29,14 +39,7 @@ export const cardSchema = z.object({
     tagIds: tags,
     relatedIds: tags,
 
-    attributes: z.string().default("{}")
-});
-
-export const commentSchema = z.object({
-    cardId: z.number().int().positive(),
-    message: z.string().min(1),
-    files: z.array(fileValueSchema).nullable().default([]),
+    attributes: z.string().default("{}"),
 });
 
 export type cardFormSchema = z.infer<typeof cardSchema>;
-export type commentFormSchema = z.infer<typeof commentSchema>;

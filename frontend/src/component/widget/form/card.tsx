@@ -10,12 +10,13 @@ import {
 import { useMyForm } from '@/lib/hook';
 import { cardFormSchema, cardSchema } from '@/model';
 import { FormProvider } from 'react-hook-form';
-import { cardService } from "@/service";
-import { handleRequest, toast_ } from "@/lib/func";
-import { useNavigate } from "react-router-dom";
-import type { Card } from "@/model";
+import { cardService } from '@/service';
+import { handleRequest, toast_ } from '@/lib/func';
+import { useNavigate } from 'react-router-dom';
+import type { Card } from '@/model';
 import { modeEnum } from '@/pages';
 import { SubCategorySelect } from './subсategory-select';
+import { StatKitSelect } from './stat-kit-select';
 import { cn, toUploadInput, isFileUploadInput } from '@/lib/func';
 
 interface Props {
@@ -40,12 +41,13 @@ export const CardForm = ({
             if (mode === modeEnum.update) {
                 handleRequest<cardFormSchema, Card>({
                     callback: () => {
-                        toast_("Карточка обновлена");
+                        toast_('Карточка обновлена');
                         navigate(`/card/${cardId}`);
                     },
                     data,
                     fetch: async (d) => {
-                        const label = d.label instanceof File ? await toUploadInput(d.label) : null;
+                        const label =
+                            d.label instanceof File ? await toUploadInput(d.label) : null;
 
                         const newFiles: File[] = [];
                         const existingUrls: string[] = [];
@@ -64,6 +66,7 @@ export const CardForm = ({
                             id: cardId,
                             categoryId: d.categoryId,
                             subCategoryId: d.subCategoryId,
+                            statKitId: d.statKitId ?? null,
                             name: d.name,
                             subtitle: d.subtitle,
                             description: d.description,
@@ -72,48 +75,84 @@ export const CardForm = ({
                             galleryUrls: existingUrls,
                             tagIds: d.tagIds ?? [],
                             relatedIds: d.relatedIds ?? [],
-                            attributes: d.attributes ?? "",
+                            attributes: d.attributes ?? '',
                         });
                     },
                 });
             } else {
                 handleRequest<cardFormSchema, Card>({
                     callback: () => {
-                        toast_("Карточка создана");
-                        navigate("/catalog");
+                        toast_('Карточка создана');
+                        navigate('/catalog');
                     },
                     data,
                     fetch: (d) => cardService.create(d),
                 });
             }
         },
-        (data) => { console.log(data) },
+        (data) => {
+            console.log(data);
+        },
         defaultValues,
     );
 
     return (
         <FormProvider {...form}>
-            <form onSubmit={submitHandler} className={cn('flex flex-col gap-8', className)} noValidate>
-                <section className="flex flex-col gap-4">
-                    <FormSectionTitle>Основное</FormSectionTitle>
+            <form
+                onSubmit={submitHandler}
+                className={cn('flex flex-col gap-8', className)}
+                noValidate
+            >
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                    {/* Левая колонка — основное */}
+                    <div className="flex flex-col gap-6 lg:col-span-8">
+                        <section className="flex flex-col gap-4">
+                            <FormSectionTitle>Основное</FormSectionTitle>
 
-                    <div className="flex items-start gap-5">
-                        <CropImgInput
-                            aspect={aspect}
-                            name="label"
-                            labelClass="w-50 sm:w-58 bg-dark"
-                        />
+                            <div className="flex items-start gap-5">
+                                <CropImgInput
+                                    aspect={aspect}
+                                    name="label"
+                                    labelClass="w-50 sm:w-58 bg-dark"
+                                />
 
-                        <div className="flex min-w-0 flex-1 flex-col gap-4">
-                            <div className="flex flex-col">
-                                <TextInput name="name" title="Наименование" placeholder="..." />
-                                <TextInput name="subtitle" title="Пол заголовок" placeholder="..." />
+                                <div className="flex min-w-0 flex-1 flex-col gap-4">
+                                    <div className="flex flex-col">
+                                        <TextInput
+                                            name="name"
+                                            title="Наименование"
+                                            placeholder="..."
+                                        />
+                                        <TextInput
+                                            name="subtitle"
+                                            title="Подзаголовок"
+                                            placeholder="..."
+                                        />
+                                    </div>
+                                    <SetTags name="tagIds" />
+                                    <SubCategorySelect />
+                                </div>
                             </div>
-                            <SetTags name='tagIds' />
-                            <SubCategorySelect />
-                        </div>
+                        </section>
+
+                        <section className="flex flex-col gap-4">
+                            <FormSectionTitle>Атрибуты</FormSectionTitle>
+                            <TextArea
+                                name="attributes"
+                                title=""
+                                placeholder='{"key": "value"}'
+                            />
+                        </section>
                     </div>
-                </section>
+
+                    {/* Правая колонка — связи */}
+                    <div className="flex flex-col gap-6 lg:col-span-4">
+                        <section className="flex flex-col gap-4">
+                            <FormSectionTitle>Набор статов</FormSectionTitle>
+                            <StatKitSelect name="statKitId" />
+                        </section>
+                    </div>
+                </div>
 
                 <section className="flex flex-col gap-4">
                     <FormSectionTitle>Галерея</FormSectionTitle>

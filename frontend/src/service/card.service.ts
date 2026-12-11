@@ -1,19 +1,16 @@
 import {
     CreateCard,
-    CreateComment,
-    DeleteComment,
     GetCard,
     GetCards,
     UpdateCard,
     DeleteCard,
 } from "../../bindings/dfclient/pkg/service/cardservice";
-import type {
+import {
     CardListResult,
-    CreateCommentInput,
     UpdateCardInput,
 } from "../../bindings/dfclient/pkg/service/index";
-import type { Card, Comment } from "../../bindings/dfclient/pkg/model/models";
-import { cardFormSchema, commentFormSchema } from "@/model";
+import type { Card } from "../../bindings/dfclient/pkg/model/models";
+import { cardFormSchema } from "@/model";
 import { toUploadInput } from "@/lib/func";
 
 export interface CardFilters {
@@ -36,6 +33,7 @@ export class CardService {
         return CreateCard({
             categoryId: data.categoryId,
             subCategoryId: data.subCategoryId,
+            statKitId: data.statKitId ?? null,
             name: data.name,
             subtitle: data.subtitle,
             description: data.description,
@@ -69,6 +67,7 @@ export class CardService {
             id: req.id,
             categoryId: req.categoryId ?? null,
             subCategoryId: req.subCategoryId ?? null,
+            statKitId: req.statKitId ?? null,
             name: req.name ?? null,
             subtitle: req.subtitle ?? null,
             description: req.description ?? null,
@@ -86,25 +85,6 @@ export class CardService {
             throw new Error("delete: id is required");
         }
         await DeleteCard(id);
-    }
-
-    async createComment(data: commentFormSchema): Promise<Comment> {
-        const files = data.files
-            ? await Promise.all(data.files.map(toUploadInput))
-            : null;
-
-        return CreateComment({
-            cardId: data.cardId,
-            message: data.message,
-            files,
-        } as CreateCommentInput);
-    }
-
-    async deleteComment(id: number): Promise<void> {
-        if (!id) {
-            throw new Error("deleteComment: id is required");
-        }
-        await DeleteComment(id);
     }
 }
 

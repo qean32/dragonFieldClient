@@ -14,29 +14,21 @@ import * as model$0 from "../model/models.js";
 import * as $models from "./models.js";
 
 export function CreateCard($in: $models.CreateCardInput): $CancellablePromise<model$0.Card> {
-    return $Call.ByID(2761002189, $in);
-}
-
-export function CreateComment($in: $models.CreateCommentInput): $CancellablePromise<model$0.Comment> {
-    return $Call.ByID(1949417996, $in);
+    return $Call.ByID(4226267166, $in);
 }
 
 export function DeleteCard(id: number): $CancellablePromise<void> {
-    return $Call.ByID(2296801238, id);
-}
-
-export function DeleteComment(id: number): $CancellablePromise<void> {
-    return $Call.ByID(2068634797, id);
+    return $Call.ByID(2246723097, id);
 }
 
 export function GetCard(id: number): $CancellablePromise<model$0.Card> {
-    return $Call.ByID(1306141503, id);
+    return $Call.ByID(144678702, id);
 }
 
 export function GetCards(skip: number, take: number, categoryId: number | null, subCategoryId: number | null, authorId: number | null, search: string | null, tagIds: number[] | null): $CancellablePromise<$models.CardListResult> {
-    return $Call.ByID(3664089252, skip, take, categoryId, subCategoryId, authorId, search, tagIds);
+    return $Call.ByID(4031242087, skip, take, categoryId, subCategoryId, authorId, search, tagIds);
 }
 
 export function UpdateCard($in: $models.UpdateCardInput): $CancellablePromise<model$0.Card> {
-    return $Call.ByID(3344582272, $in);
+    return $Call.ByID(3429252271, $in);
 }
