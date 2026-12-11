@@ -3,6 +3,8 @@ package service
 import (
 	card "dfclient/gen/api/card"
 	category "dfclient/gen/api/category"
+	comment "dfclient/gen/api/comment"
+	stat "dfclient/gen/api/stat"
 	tag "dfclient/gen/api/tag"
 	user "dfclient/gen/api/user"
 	"dfclient/pkg/model"
@@ -23,6 +25,14 @@ func cardToModel(c *card.Card) model.Card {
 		Label:         c.GetLabel(),
 		Gallery:       c.GetGallery(),
 		Attributes:    c.GetAttributes(),
+	}
+	if statKitId := c.GetStatKitId(); statKitId != 0 {
+		id := int(statKitId)
+		out.StatKitId = &id
+	}
+	if sk := c.GetStatKit(); sk != nil {
+		m := statKitToModel(sk)
+		out.StatKit = &m
 	}
 	if ts := c.GetCreatedAt(); ts != nil {
 		out.CreatedAt = ts.AsTime()
@@ -63,7 +73,7 @@ func cardToModel(c *card.Card) model.Card {
 	return out
 }
 
-func commentToModel(c *card.Comment) model.Comment {
+func commentToModel(c *comment.Comment) model.Comment {
 	if c == nil {
 		return model.Comment{}
 	}
@@ -73,6 +83,12 @@ func commentToModel(c *card.Comment) model.Comment {
 		AuthorId: int(c.GetAuthorId()),
 		Message:  c.GetMessage(),
 		Files:    c.GetFiles(),
+	}
+	if ts := c.GetCreatedAt(); ts != nil {
+		out.CreatedAt = ts.AsTime()
+	}
+	if ts := c.GetUpdatedAt(); ts != nil {
+		out.UpdatedAt = ts.AsTime()
 	}
 	if a := c.GetAuthor(); a != nil {
 		m := publicUserToModel(a)
@@ -138,4 +154,33 @@ func publicUserToModel(u *user.PublicUser) model.User {
 		Name:   u.GetName(),
 		Bio:    u.GetBio(),
 	}
+}
+
+func statToModel(s *stat.Stat) model.Stat {
+	if s == nil {
+		return model.Stat{}
+	}
+	return model.Stat{
+		IdType:     model.IdType{Id: int(s.GetId())},
+		Name:       s.GetName(),
+		Description: s.GetDescription(),
+		Formula:    s.GetFormula(),
+	}
+}
+
+func statKitToModel(sk *stat.StatKit) model.StatKit {
+	if sk == nil {
+		return model.StatKit{}
+	}
+	out := model.StatKit{
+		IdType: model.IdType{Id: int(sk.GetId())},
+		Name:   sk.GetName(),
+	}
+	if stats := sk.GetStats(); len(stats) > 0 {
+		out.Stats = make([]model.Stat, 0, len(stats))
+		for _, s := range stats {
+			out.Stats = append(out.Stats, statToModel(s))
+		}
+	}
+	return out
 }

@@ -7,6 +7,7 @@ import (
 	"google.golang.org/grpc"
 
 	card "dfclient/gen/api/card"
+	file "dfclient/gen/api/file"
 	"dfclient/pkg/client"
 	"dfclient/pkg/model"
 )
@@ -51,6 +52,7 @@ func (s *CardService) CreateCard(in CreateCardInput) (model.Card, error) {
 	res, err := s.client.CreateCard(ctx, token, &card.CreateCardRequest{
 		CategoryId:    in.CategoryId,
 		SubCategoryId: in.SubCategoryId,
+		StatKitId:     in.StatKitId,
 		Name:          in.Name,
 		Subtitle:      in.Subtitle,
 		Description:   in.Description,
@@ -136,6 +138,7 @@ func (s *CardService) UpdateCard(in UpdateCardInput) (model.Card, error) {
 		Id:            in.Id,
 		CategoryId:    in.CategoryId,
 		SubCategoryId: in.SubCategoryId,
+		StatKitId:     in.StatKitId,
 		Name:          in.Name,
 		Subtitle:      in.Subtitle,
 		Description:   in.Description,
@@ -180,41 +183,7 @@ func (s *CardService) DeleteCard(id int32) error {
 	return toErrDTO(s.client.DeleteCard(ctx, token, id))
 }
 
-func (s *CardService) CreateComment(in CreateCommentInput) (model.Comment, error) {
-	token, err := s.accessToken()
-	if err != nil {
-		return model.Comment{}, err
-	}
 
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
-	defer cancel()
-
-	files, err := filesFromUploads(in.Files)
-	if err != nil {
-		return model.Comment{}, toErrDTO(err)
-	}
-
-	res, err := s.client.CreateComment(ctx, token, &card.CreateCommentRequest{
-		CardId:  in.CardId,
-		Message: in.Message,
-		Files:   files,
-	})
-	if err != nil {
-		return model.Comment{}, toErrDTO(err)
-	}
-	return commentToModel(res), nil
-}
-
-func (s *CardService) DeleteComment(id int32) error {
-	token, err := s.accessToken()
-	if err != nil {
-		return err
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), rpcTimeout)
-	defer cancel()
-	return toErrDTO(s.client.DeleteComment(ctx, token, id))
-}
 
 type FileUploadInput struct {
 	Filename string `json:"filename"`
@@ -225,6 +194,7 @@ type FileUploadInput struct {
 type CreateCardInput struct {
 	CategoryId    int32             `json:"categoryId"`
 	SubCategoryId int32             `json:"subCategoryId"`
+	StatKitId     *int32            `json:"statKitId"`
 	Name          string            `json:"name"`
 	Subtitle      string            `json:"subtitle"`
 	Description   string            `json:"description"`
@@ -239,6 +209,7 @@ type UpdateCardInput struct {
 	Id            int32             `json:"id"`
 	CategoryId    *int32            `json:"categoryId"`
 	SubCategoryId *int32            `json:"subCategoryId"`
+	StatKitId     *int32            `json:"statKitId"`
 	Name          *string           `json:"name"`
 	Subtitle      *string           `json:"subtitle"`
 	Description   *string           `json:"description"`
@@ -250,13 +221,8 @@ type UpdateCardInput struct {
 	Attributes    string            `json:"attributes"`
 }
 
-type CreateCommentInput struct {
-	CardId  int32             `json:"cardId"`
-	Message string            `json:"message"`
-	Files   []FileUploadInput `json:"files"`
-}
 
-func fileFromUpload(f *FileUploadInput) (*card.FileUpload, error) {
+func fileFromUpload(f *FileUploadInput) (*file.FileUpload, error) {
 	if f == nil {
 		return nil, nil
 	}
@@ -266,18 +232,18 @@ func fileFromUpload(f *FileUploadInput) (*card.FileUpload, error) {
 	if len(f.Content) == 0 {
 		return nil, errInvalidFile("content required")
 	}
-	return &card.FileUpload{
+	return &file.FileUpload{
 		Filename: f.Filename,
 		MimeType: f.MimeType,
 		Content:  f.Content,
 	}, nil
 }
 
-func filesFromUploads(files []FileUploadInput) ([]*card.FileUpload, error) {
+func filesFromUploads(files []FileUploadInput) ([]*file.FileUpload, error) {
 	if len(files) == 0 {
 		return nil, nil
 	}
-	out := make([]*card.FileUpload, 0, len(files))
+	out := make([]*file.FileUpload, 0, len(files))
 	for i := range files {
 		f, err := fileFromUpload(&files[i])
 		if err != nil {

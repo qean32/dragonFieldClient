@@ -94,17 +94,6 @@ type Tag struct {
 	Name string `json:"name" gorm:"not null;uniqueIndex;size:100"`
 }
 
-type RefreshToken struct {
-	IdType
-	UserId     int        `json:"userId"    gorm:"index;not null"`
-	TokenHash  string     `json:"-"         gorm:"not null;uniqueIndex;size:64"`
-	Family     string     `json:"-"         gorm:"index;not null;size:36"`
-	ExpiresAt  time.Time  `json:"expiresAt" gorm:"not null;index"`
-	RevokedAt  *time.Time `json:"revokedAt,omitempty"`
-	ReplacedBy string     `json:"-"         gorm:"size:64"`
-	CreatedAt  time.Time  `json:"createdAt"`
-}
-
 type User struct {
 	IdType
 	Name  string `json:"name"  gorm:"not null;size:255"`
@@ -113,9 +102,6 @@ type User struct {
 	Role  string `json:"role"  gorm:"not null;size:32;default:user;index"`
 
 	ResetToken *string `json:"-" gorm:"uniqueIndex;size:64"`
-
-	PasswordHash  string         `json:"-" gorm:"not null;size:255"`
-	RefreshTokens []RefreshToken `json:"-" gorm:"foreignKey:UserId;constraint:OnDelete:CASCADE;"`
 
 	Timestamps
 }

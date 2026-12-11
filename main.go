@@ -1,4 +1,4 @@
-package main
+﻿package main
 
 import (
 	"embed"
@@ -48,6 +48,7 @@ func main() {
 			application.NewService(service.NewCardService(conn, tokens)),
 			application.NewService(service.NewCategoryService(conn, tokens)),
 			application.NewService(service.NewTagService(conn, tokens)),
+			application.NewService(service.NewCommentService(conn, tokens)),
 			application.NewService(tokens),
 		},
 		Assets: application.AssetOptions{
@@ -90,3 +91,4 @@ func main() {
 		log.Fatal(err)
 	}
 }
+

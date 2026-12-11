@@ -55,20 +55,4 @@ func (c *CardClient) DeleteCard(ctx context.Context, token string, id int32) err
 	return err
 }
 
-func (c *CardClient) CreateComment(ctx context.Context, token string, req *card.CreateCommentRequest) (*card.Comment, error) {
-	if req == nil {
-		return nil, errNilRequest("CreateCommentRequest")
-	}
-	if req.GetCardId() == 0 {
-		return nil, errRequired("card_id")
-	}
-	return c.cc.CreateComment(WithAuth(ctx, token), req)
-}
 
-func (c *CardClient) DeleteComment(ctx context.Context, token string, id int32) error {
-	if id == 0 {
-		return errRequired("id")
-	}
-	_, err := c.cc.DeleteComment(WithAuth(ctx, token), &card.DeleteCommentRequest{Id: id})
-	return err
-}
